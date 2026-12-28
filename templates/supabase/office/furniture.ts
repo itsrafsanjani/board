@@ -67,7 +67,7 @@ export type Furniture = { solid: BufferGeometry | null; glow: BufferGeometry | n
 
 /** Every item's geometry, in at most two meshes: what the light falls on, and what gives its own. */
 export function useFurniture(items: Item[]): Furniture {
-  const loaded = useGLTF(URLS, false);
+  const loaded = useGLTF(URLS, false, false);
   const models = useMemo(() => new Map(MODELS.map((model, i) => [model, pieces(model, loaded[i]!.scene)])), [loaded]);
   return useMemo(() => {
     const all: Piece[] = items.flatMap((item) => {
@@ -86,4 +86,4 @@ export function useFurniture(items: Item[]): Furniture {
     return { solid: merged(false), glow: merged(true) };
   }, [items, models]);
 }
-useGLTF.preload(URLS, false);
+useGLTF.preload(URLS, false, false);

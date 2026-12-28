@@ -1,10 +1,11 @@
 import { Html, useAnimations, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { type Group, Mesh, type MeshStandardMaterial } from "three";
+import { type Group, Mesh, type MeshStandardMaterial, type Texture } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { placeOf, type Walk } from "./world.ts";
 import { now } from "./clock.ts";
+import { repainted } from "./paint.ts";
 
 const base = document.querySelector<HTMLMetaElement>('meta[name="inspect-base"]')?.content ?? "";
 const url = (look: string) => `${base}/models/people/${look}.glb`;
@@ -12,9 +13,9 @@ const SIZE = 1.25;
 export type Gesture = "idle" | "emote-yes" | "emote-no" | "jump" | "interact-right" | "pick-up";
 
 /** One of Kenney's people, walking where `walk` says. `gesture` plays while they stand. */
-export function Person({ look, walk, gesture = "idle", dim = false, tag, onClick, height = 1.12 }: { look: string; walk: Walk; gesture?: Gesture; dim?: boolean; tag?: ReactNode; onClick?: () => void; height?: number }) {
+export function Person({ look, colors, walk, gesture = "idle", dim = false, tag, onClick, height = 1.12, standing = false }: { look: string; colors?: Record<string, string>; walk: Walk; gesture?: Gesture; dim?: boolean; tag?: ReactNode; onClick?: () => void; height?: number; standing?: boolean }) {
   const group = useRef<Group>(null);
-  const { scene, animations } = useGLTF(url(look), false);
+  const { scene, animations } = useGLTF(url(look), false, false);
   const body = useMemo(() => {
     const copy = clone(scene);
     copy.traverse((object) => {
@@ -35,6 +36,20 @@ export function Person({ look, walk, gesture = "idle", dim = false, tag, onClick
       material.roughness = 0.85;
     });
   }, [body, dim]);
+  const painted = JSON.stringify(colors ?? {});
+  useEffect(() => {
+    const made: Texture[] = [];
+    body.traverse((object) => {
+      if (!(object instanceof Mesh)) return;
+      const material = object.material as MeshStandardMaterial;
+      material.userData.plain ??= material.map;
+      const map = repainted(material.userData.plain as Texture, JSON.parse(painted) as Record<string, string>);
+      if (map !== material.userData.plain) made.push(map);
+      material.map = map;
+      material.needsUpdate = true;
+    });
+    return () => made.forEach((map) => map.dispose());
+  }, [body, painted]);
 
   const { actions } = useAnimations(animations, group);
   const playing = useRef("");
@@ -43,13 +58,13 @@ export function Person({ look, walk, gesture = "idle", dim = false, tag, onClick
     const here = group.current;
     if (!here) return;
     const { at, facing: wanted, moving } = placeOf(walk, now());
-    here.position.set(at[0], !moving && walk.sit !== undefined ? 0.13 : 0, at[1]);
+    here.position.set(at[0], !moving && walk.sit !== undefined && !standing ? 0.13 : 0, at[1]);
     if (wanted !== null) {
       const turn = Math.atan2(Math.sin(wanted - facing.current), Math.cos(wanted - facing.current));
       facing.current += turn * Math.min(1, delta * 12);
       here.rotation.y = facing.current;
     }
-    const name = moving ? "sprint" : gesture !== "idle" ? gesture : walk.sit !== undefined ? "sit" : "idle";
+    const name = moving ? "sprint" : gesture !== "idle" ? gesture : walk.sit !== undefined && !standing ? "sit" : "idle";
     if (name === playing.current) return;
     actions[playing.current]?.fadeOut(0.18);
     actions[name]?.reset().fadeIn(0.18).play();

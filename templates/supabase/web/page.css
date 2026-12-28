@@ -1,16 +1,13 @@
-/* The pages before and beside the inspector, in its look: mono, quiet, one accent, square. */
-:root {
-  --door-bg: #fafafa; --door-bright: #040404; --door-dim: #303030; --door-muted: #646464; --door-hairline: #d9d9d9; --door-shade: #f0f0f0; --door-shade-hover: #e3e3e3; --door-label: #fafafa;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --door-bg: #040404; --door-bright: #fafafa; --door-dim: #dedede; --door-muted: #909090; --door-hairline: #252525; --door-shade: #161616; --door-shade-hover: #1b1b1b; --door-label: #040404; }
-}
-html { background: var(--door-bg); }
-.door { box-sizing: border-box; width: 100%; max-width: 352px; margin: 22vh auto 0; padding: 0 16px 48px; color: var(--door-dim); font: 13px/1.5 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -0.02em; }
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/nunito/latin-800.css";
+/* The pages before and beside the office, in its colors. */
+:root { --door-bg: #f6eadb; --door-bright: #3f2d20; --door-dim: #3f2d20; --door-muted: #8b7461; --door-hairline: #eadccb; --door-shade: #fffaf2; --door-shade-hover: #efe0ce; --door-main: #d4633f; --door-label: #fff; }
+html:has(.door) { background: var(--door-bg); color-scheme: light; }
+.door { box-sizing: border-box; width: 100%; max-width: 352px; margin: 22vh auto 0; padding: 0 16px 48px; color: var(--door-dim); font: 600 14px/1.5 Nunito, system-ui, sans-serif; }
 .door.wide { max-width: 760px; margin-top: 48px; }
-.door h1, .door h2 { color: var(--door-bright); font-size: 13px; font-weight: 600; }
-.door h1 { margin: 0 0 20px; font-size: 15px; }
+.door h1, .door h2 { color: var(--door-bright); font-size: 15px; font-weight: 800; }
+.door h1 { margin: 0 0 20px; font-size: 22px; }
 .door h2 { margin: 40px 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--door-hairline); }
 .door p { margin: 8px 0 16px; color: var(--door-muted); }
 .door a { color: var(--door-bright); text-underline-offset: 3px; }
@@ -19,16 +16,16 @@ html { background: var(--door-bg); }
 /* Side by side, a field takes the width that's left; stacked, only its own height. */
 .door form.row { flex-direction: row; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 16px; }
 .door form.row label { flex: 1 1 160px; }
-.door input, .door select { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--door-hairline); border-radius: 0; background: var(--door-shade); color: var(--door-bright); font: inherit; letter-spacing: inherit; }
-.door input:focus, .door select:focus { outline: 1px dashed var(--door-bright); outline-offset: -1px; }
-.door button { height: 28px; padding: 0 10px; border: 0; border-radius: 0; background: var(--door-shade); color: var(--door-bright); font: inherit; letter-spacing: inherit; white-space: nowrap; }
+.door input, .door select { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--door-hairline); border-radius: 10px; background: var(--door-shade); color: var(--door-bright); font: inherit; }
+.door input:focus, .door select:focus { outline: 2px solid var(--door-main); outline-offset: -1px; }
+.door button { height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--door-shade); color: var(--door-bright); font: inherit; letter-spacing: inherit; white-space: nowrap; }
 .door button:hover { background: var(--door-shade-hover); }
-.door form button, .door form button:hover { height: 36px; padding: 0 14px; background: var(--door-bright); color: var(--door-label); font-weight: 500; }
+.door form button, .door form button:hover { height: 38px; padding: 0 16px; background: var(--door-main); color: var(--door-label); font-weight: 800; }
 .door button:disabled { opacity: .5; }
-.door button:focus-visible, .door a:focus-visible { outline: 2px dashed var(--door-bright); outline-offset: 2px; }
+.door button:focus-visible, .door a:focus-visible { outline: 2px solid var(--door-bright); outline-offset: 2px; }
 .door .said { margin: 0; color: var(--door-bright); overflow-wrap: anywhere; }
 .door .said:empty { display: none; }
-.door .secret { margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--door-hairline); background: var(--door-shade); color: var(--door-bright); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.door .secret { margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--door-hairline); border-radius: 10px; background: var(--door-shade); color: var(--door-bright); font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 .door .scroll { overflow-x: auto; }
 .door table { width: 100%; border-collapse: collapse; }
 .door td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--door-hairline); text-align: left; white-space: nowrap; }
@@ -38,3 +35,8 @@ html { background: var(--door-bg); }
 .account-link:hover, .account-link:focus-visible { opacity: 1; }
 /* A phone zooms into a field with smaller text than this. */
 @media (pointer: coarse) { .door input, .door select { font-size: 16px; } }
+/* The classic page as the office's side panel. On its own, it looks as it always does. */
+html.in-panel { --bg: #fffaf2; --bright: #3f2d20; --dim: #4d3a2c; --muted: #8b7461; --faint: #a08a76; --hairline: #eadccb; --shade: #f6ecdf; --shade-hover: #efe0ce; --accent: #d4633f; --accent-transparent: #d4633f33; --label: #fff; --mono: Nunito, system-ui, sans-serif; color-scheme: light; }
+.in-panel body { font-weight: 600; letter-spacing: 0; }
+.in-panel :is(.composer-box, .send, .popup, .sidebar a, .avatar) { border-radius: 10px; }
+.in-panel .main > header, .in-panel .main header:first-child { padding-right: 48px; }

@@ -2,8 +2,10 @@
 // it) against the function. The inspector talks to a proxy beside its page, `<base>/board/*`; here
 // there's no server, so those requests go to the function instead, with the member's session.
 import { AuthClient } from "@supabase/auth-js";
+import type { Member } from "../office/office.ts";
 import { account } from "./account.ts";
 import { door, el, field } from "./dom.ts";
+import { inPanel, passOn } from "./panel.ts";
 
 const meta = (name: string) => document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content ?? "";
 const base = meta("inspect-base");
@@ -92,10 +94,10 @@ function runInspector(): void {
   window.fetch = (input, init) => {
     const href = input instanceof Request ? input.url : String(input);
     const rest = href.slice(proxy.length);
-    if (typeof input !== "object" || input instanceof URL) if (href.startsWith(proxy) && (rest === "" || /^[/?]/.test(rest))) return toBoard(rest, init);
+    if (typeof input !== "object" || input instanceof URL) if (href.startsWith(proxy) && (rest === "" || /^[/?]/.test(rest))) return inPanel ? passOn(rest, toBoard(rest, init)) : toBoard(rest, init);
     return send(input, init);
   };
-  document.body.append(el("a", { class: "account-link", href: `${base}/account` }, "Account"));
+  if (!inPanel) document.body.append(el("a", { class: "account-link", href: `${base}/account` }, "Account"));
   document.body.append(el("script", { type: "module", src: `${base}/app.js` }));
 }
 
@@ -121,7 +123,9 @@ async function start(): Promise<void> {
   const { member } = (await me.json()) as { member: { userId: string; email: string; handle: string; role: string } };
   if (location.pathname.replace(/\/+$/, "") === `${base}/account`) return account({ auth, member, boardUrl, base, call: toBoard });
   document.getElementById("root")!.replaceChildren();
-  runInspector();
+  if (isClassic) return runInspector();
+  const { openOffice } = await import("../office/main.tsx");
+  openOffice({ member: member as Member, base, token, call: toBoard, signOut: async () => void (await auth.signOut({ scope: "local" })) });
 }
 
 // A link opened in a tab that's on the page already changes only the hash.
