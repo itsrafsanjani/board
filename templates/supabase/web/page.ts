@@ -124,8 +124,17 @@ async function start(): Promise<void> {
   if (location.pathname.replace(/\/+$/, "") === `${base}/account`) return account({ auth, member, boardUrl, base, call: toBoard });
   document.getElementById("root")!.replaceChildren();
   if (isClassic) return runInspector();
-  const { openOffice } = await import("../office/main.tsx");
-  openOffice({ member: member as Member, base, token, call: toBoard, signOut: async () => void (await auth.signOut({ scope: "local" })) });
+  // A new version takes the old one's files with it: a page from just before loads again, once.
+  const office = await import("../office/main.tsx").catch(() => null);
+  if (!office) {
+    if (sessionStorage.getItem("office.again") === null) return sessionStorage.setItem("office.again", "1"), location.reload();
+    sessionStorage.removeItem("office.again");
+    const again = el("button", {}, "Try again");
+    again.addEventListener("click", () => location.reload());
+    return door("The office didn't load", el("p", {}, "It may be updating. Give it a minute."), again, el("a", { href: classic }, "Open the board on its own"));
+  }
+  sessionStorage.removeItem("office.again");
+  office.openOffice({ member: member as Member, base, token, call: toBoard, signOut: async () => void (await auth.signOut({ scope: "local" })) });
 }
 
 // A link opened in a tab that's on the page already changes only the hash.

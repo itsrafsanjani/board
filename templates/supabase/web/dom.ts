@@ -10,5 +10,5 @@ export const field = (label: string, attributes: Record<string, string>) => el("
 
 /** Shows a page of this template's own, in place of the inspector. */
 export function door(title: string, ...children: Node[]): void {
-  document.getElementById("root")!.replaceChildren(el("main", { class: children.length > 3 ? "door wide" : "door" }, el("h1", {}, title), ...children));
+  document.getElementById("root")!.replaceChildren(el("main", { class: children.length > 4 ? "door wide" : "door" }, el("h1", {}, title), ...children));
 }

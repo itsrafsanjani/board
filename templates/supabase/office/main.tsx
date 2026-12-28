@@ -311,7 +311,7 @@ function App() {
 export function openOffice(from: Given): void {
   given = from;
   const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: `${from.base}/office.css` });
-  link.onload = () => createRoot(document.getElementById("root")!).render(<App />);
+  link.onload = link.onerror = () => createRoot(document.getElementById("root")!).render(<App />);
   document.head.append(link);
   enter(from), startCalls(), void watchAgents(from);
 }
