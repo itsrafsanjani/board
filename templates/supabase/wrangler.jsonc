@@ -1,11 +1,16 @@
 {
-  // The page, as static files on Cloudflare Workers: `pnpm build:web`, then `wrangler deploy`. No Worker code runs.
+  // The page, on Cloudflare Workers: `pnpm deploy:page`. Its files are served as they are, and only the
+  // office's socket runs code, in one Durable Object.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "board-supabase",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    // The page makes its own paths, like /c/general: each is answered with index.html.
-    "not_found_handling": "single-page-application"
-  }
+    // The page makes its own paths, like /classic/c/general: each is answered with index.html.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/parties/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "Office", "class_name": "Office" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Office"] }]
 }

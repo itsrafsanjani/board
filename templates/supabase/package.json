@@ -9,9 +9,10 @@
   "scripts": {
     "build:server": "node scripts/build.ts server",
     "build:web": "node --env-file-if-exists=.env.local scripts/build.ts web",
+    "deploy:page": ". ./.env.local && pnpm build:web && pnpm dlx wrangler@4 deploy --var SUPABASE_URL:$SUPABASE_URL",
     "deploy": "node --env-file-if-exists=.env.local scripts/deploy.ts",
     "member": "node --env-file-if-exists=.env.local scripts/member.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "node --test test/roles.test.ts",
     "test:e2e": "node --env-file-if-exists=.env.local --test test/e2e.test.ts"
   },

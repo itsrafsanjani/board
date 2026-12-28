@@ -56,8 +56,8 @@ async function web() {
   const html = readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("%SUPABASE_URL%", url).replaceAll("%SUPABASE_KEY%", key).replaceAll("%BASE%", base);
   // The page makes its own paths (`/general`, `/tasks`): a static host answers those with 404.html, the same page.
   for (const name of ["index.html", "404.html", "account/index.html"]) writeFileSync(join(dist, name), html);
-  // Cloudflare and Netlify send these: no other site may frame the page, and search engines leave it out.
-  writeFileSync(join(dist, "_headers"), "/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex\n");
+  // Cloudflare and Netlify send these: only the page may frame itself, and search engines leave it out.
+  writeFileSync(join(dist, "_headers"), "/*\n  X-Frame-Options: SAMEORIGIN\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex\n");
   console.log("built dist/");
 }
 

@@ -7,6 +7,9 @@ import { door, el, field } from "./dom.ts";
 
 const meta = (name: string) => document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content ?? "";
 const base = meta("inspect-base");
+/** The board's own page is under here, whole. */
+const classic = `${base}/classic`;
+const isClassic = location.pathname === classic || location.pathname.startsWith(`${classic}/`);
 const supabaseUrl = meta("board-supabase-url");
 const key = meta("board-supabase-key");
 const boardUrl = `${supabaseUrl}/functions/v1/board`;
@@ -83,7 +86,9 @@ function resetPassword(tokenHash: string): void {
 }
 
 function runInspector(): void {
-  const proxy = `${location.origin}${base}/board`;
+  const under = isClassic ? classic : base;
+  document.querySelector<HTMLMetaElement>('meta[name="inspect-base"]')!.content = under;
+  const proxy = `${location.origin}${under}/board`;
   window.fetch = (input, init) => {
     const href = input instanceof Request ? input.url : String(input);
     const rest = href.slice(proxy.length);
