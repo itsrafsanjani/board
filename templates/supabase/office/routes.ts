@@ -4,6 +4,9 @@ import { beside, FLOOR, GLASS, type Item, type Point, type Walk } from "./world.
 
 // Ways through the office: a grid of what's in the way, and PathFinding.js to find a path over it.
 
+// PathFinding.js 0.4.18 sets this in `smoothenPath` and never declares it, which a module doesn't allow.
+Object.assign(globalThis, { lastValidCoord: undefined });
+
 const CELL = 0.25;
 /** Half a person, so nobody's elbow goes through a wall. */
 const ELBOW = 0.17;

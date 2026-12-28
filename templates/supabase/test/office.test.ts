@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { CLOSED, type ToPage, type ToServer } from "../office/protocol.ts";
+import { CATALOG } from "../office/catalog.ts";
+import { groundOf, seatsOf, wayTo } from "../office/routes.ts";
 import { firstLayout, placeOf, roomAt, together } from "../office/world.ts";
 
 const PORT = 8791;
@@ -165,4 +167,29 @@ test("a walk is where the clock says, and earshot ends a step further than it st
   assert.ok(together([15, 10], [17, 10]) && !together([15, 10], [18, 10]) && together([15, 10], [18, 10], true));
   // Either side of the glass is close, and not together.
   assert.ok(!together([3, 4.8], [3, 5.3], true));
+});
+
+test("a way through the office goes round what's in it, by the door, and into a seat", () => {
+  const items = firstLayout();
+  const [ground, seats] = [groundOf(items), seatsOf(items)];
+  const seat = seats.find(({ item }) => item.kind === "meeting" && item.x < 6)!;
+  const way = wayTo(ground, [18, 11.8], seat.at, seat)!;
+  assert.equal(way.sit, seat.facing);
+  assert.deepEqual(way.path.at(-1), seat.at);
+  // Every step but the last, into the chair, clears the furniture itself, and it comes in by Maple's one door.
+  const inside = (x: number, z: number) => items.find(({ kind, r, ...item }) => {
+    const { size, flat } = CATALOG[kind]!;
+    const [w, d] = r % 2 ? [size[1], size[0]] : size;
+    return !flat && Math.abs(x - item.x) < w / 2 && Math.abs(z - item.z) < d / 2;
+  });
+  let door = false;
+  for (let i = 1; i < way.path.length - 1; i++)
+    for (let part = 0; part <= 1; part += 0.02) {
+      const [x, z] = [0, 1].map((axis) => way.path[i - 1]![axis]! + (way.path[i]![axis]! - way.path[i - 1]![axis]!) * part) as [number, number];
+      assert.equal(inside(x, z)?.id, undefined, `through it at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+      if (Math.abs(z - 5) < 0.1 && x < 6) door ||= x > 2.2 && x < 3.8;
+    }
+  assert.ok(door);
+  // And everyone's own desk can be got to.
+  for (const one of seats) assert.ok(wayTo(ground, [18, 11.8], one.at, one), `no way to ${one.item.id}`);
 });
