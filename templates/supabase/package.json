@@ -1,0 +1,31 @@
+{
+  "name": "board-supabase",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build:server": "node scripts/build.ts server",
+    "build:web": "node --env-file-if-exists=.env.local scripts/build.ts web",
+    "deploy": "node --env-file-if-exists=.env.local scripts/deploy.ts",
+    "member": "node --env-file-if-exists=.env.local scripts/member.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/roles.test.ts",
+    "test:e2e": "node --env-file-if-exists=.env.local --test test/e2e.test.ts"
+  },
+  "dependencies": {
+    "@supabase/auth-js": "^2.0.0",
+    "@vercel/board": "0.88.0",
+    "jose": "^6.2.12",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.15.6",
+    "esbuild": "^0.27.0",
+    "supabase": "^3.8.0",
+    "typescript": "^7.0.2"
+  }
+}

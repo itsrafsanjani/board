@@ -1,0 +1,12 @@
+# For `supabase start` on your machine, and the function's settings when it's deployed.
+project_id = "board"
+
+[auth]
+# Members are added by an admin. The board checks membership whatever this says; keep sign-ups off
+# in the hosted project too (Authentication, Sign In / Providers).
+enable_signup = false
+
+[functions.board]
+# The board says who may call it (server/auth.ts): people's sessions, their tokens, and the timer's secret.
+verify_jwt = false
+entrypoint = "./functions/board/index.js"

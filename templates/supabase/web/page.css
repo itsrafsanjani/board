@@ -1,0 +1,17 @@
+.door { font: 15px/1.5 system-ui, sans-serif; max-width: 22rem; margin: 18vh auto 0; padding: 0 1rem; }
+.door.wide { max-width: 44rem; margin-top: 4rem; }
+.door h1 { font-size: 1.25rem; margin: 0 0 1rem; }
+.door h2 { font-size: 1rem; margin: 2.5rem 0 .5rem; }
+.door form { display: flex; flex-direction: column; gap: .75rem; }
+.door form.row { flex-direction: row; flex-wrap: wrap; align-items: end; }
+.door label { display: flex; flex-direction: column; gap: .25rem; flex: 1 1 10rem; }
+.door input, .door select { font: inherit; padding: .45rem .6rem; border: 1px solid #8886; border-radius: 6px; background: Field; color: FieldText; min-width: 0; }
+.door button { font: inherit; padding: .45rem .9rem; border: 1px solid #8886; border-radius: 6px; background: ButtonFace; color: ButtonText; }
+.door .said { min-height: 1.5em; margin: .5rem 0; overflow-wrap: anywhere; }
+.door .secret { font-family: ui-monospace, monospace; font-size: .85rem; padding: .6rem; border: 1px solid #8886; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.door .scroll { overflow-x: auto; }
+.door table { width: 100%; border-collapse: collapse; }
+.door th, .door td { text-align: left; padding: .4rem .5rem .4rem 0; border-top: 1px solid #8883; font-weight: normal; }
+.door td:last-child { text-align: right; white-space: nowrap; }
+.account-link { position: fixed; right: 12px; bottom: 6px; z-index: 5; font: 12px system-ui, sans-serif; color: inherit; opacity: .6; }
+.account-link:hover, .account-link:focus-visible { opacity: 1; }
