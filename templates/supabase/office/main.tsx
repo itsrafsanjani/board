@@ -237,7 +237,7 @@ function App() {
   return (
     <div className={`office${side !== null && !editing ? " with-side" : ""}`}>
       <div className="floor">
-        <Scene items={items} follow={editing ? null : (me?.walk ?? null)} still={editing} onFloor={editing ? undefined : (at) => (setPicked(null), setSheet(null), walkTo(at))}>
+        <Scene items={items} follow={editing ? null : (me?.walk ?? null)} onFloor={editing ? undefined : (at) => (setPicked(null), setSheet(null), walkTo(at))}>
           <World onPick={(id) => !editing && setPicked(id)} onTasks={() => show("/tasks")} target={target} />
           <Editor.InScene />
         </Scene>

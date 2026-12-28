@@ -30,7 +30,7 @@ export function Designer({ me, base, close }: { me: Someone; base: string; close
       <h2>Your character</h2>
       <div className="stage">
         <Canvas dpr={[1, 2]}>
-          <OrthographicCamera makeDefault position={[0, 2.2, 6]} zoom={165} onUpdate={(camera) => camera.lookAt(0, 0.47, 0)} />
+          <OrthographicCamera makeDefault position={[0, 2.2, 6]} zoom={150} onUpdate={(camera) => camera.lookAt(0, 0.47, 0)} />
           <hemisphereLight args={["#fffaf2", "#e3bfa0", 2.4]} /><directionalLight position={[3, 5, 4]} intensity={2} color="#ffe9cc" />
           <Suspense fallback={null}><Person key={model} look={model} colors={colors} walk={walk} standing /></Suspense>
         </Canvas>

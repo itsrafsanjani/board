@@ -7,6 +7,8 @@ import { FLOOR, placeOf, together, type Item, type Point, type Walk } from "../o
 type Env = { Office: DurableObjectNamespace<Office>; SUPABASE_URL: string };
 /** Kept with each socket, so it outlives the object's sleep: who it is, and when the board last said so. */
 type Seat = Someone & { checked: number };
+/** What someone comes back to: where they were, and what they'd said about themselves. */
+type Left = Pick<Someone, "status" | "note" | "walk">;
 type Member = Pick<Someone, "id" | "handle" | "role">;
 
 const MINUTE = 60_000;
@@ -144,14 +146,15 @@ export class Office extends Server<Env> {
     if (before) return void socket.setState({ ...before, ...member, checked: Date.now() });
 
     // One office, one of you: a new tab takes over from the last.
-    let left: Seat | null = null;
+    let left: Left | undefined;
     for (const other of this.#seats())
       if (other.seat.id === member.id) {
         left = other.seat;
         other.socket.setState(null);
         other.socket.close(CLOSED.elsewhere, "opened somewhere else");
       }
-    const [look, items] = await Promise.all([this.ctx.storage.get<Look>(`look:${member.id}`), this.ctx.storage.get<Item[]>("items")]);
+    const [look, items, kept] = await Promise.all([this.ctx.storage.get<Look>(`look:${member.id}`), this.ctx.storage.get<Item[]>("items"), this.ctx.storage.get<Left>(`left:${member.id}`)]);
+    left ??= kept;
     const seat: Seat = {
       ...member,
       look: look ?? { model: "", colors: {} },
@@ -165,13 +168,19 @@ export class Office extends Server<Env> {
     this.#tell({ type: "person", person: shown(seat) }, socket.id);
   }
 
-  onClose(socket: Connection<Seat>): void {
+  async onClose(socket: Connection<Seat>): Promise<void> {
     const seat = socket.state as Seat | null;
-    if (seat && !this.#seats().some((other) => other.seat.id === seat.id && other.socket.id !== socket.id)) this.#tell({ type: "gone", id: seat.id }, socket.id);
+    if (!seat || this.#seats().some((other) => other.seat.id === seat.id && other.socket.id !== socket.id)) return;
+    socket.setState(null);
+    this.#tell({ type: "gone", id: seat.id }, socket.id);
+    const { status, note, walk } = seat;
+    const at = placeOf(walk, Date.now());
+    const sat = !at.moving && walk.sit !== undefined;
+    await this.ctx.storage.put(`left:${seat.id}`, { status, note, walk: { path: [at.at], at: Date.now(), ...(sat ? { sit: walk.sit! } : {}) } } satisfies Left);
   }
 
-  onError(socket: Connection<Seat>): void {
-    this.onClose(socket);
+  onError(socket: Connection<Seat>): Promise<void> {
+    return this.onClose(socket);
   }
 
   /** Now and then: lets go of whoever never said who they are, or hasn't lately. */

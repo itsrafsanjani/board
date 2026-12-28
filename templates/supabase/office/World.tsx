@@ -44,7 +44,9 @@ function Robot({ agent, onPick }: { agent: Agent; onPick: (id: string) => void }
     const done = setTimeout(() => setCheering(false), left);
     return () => clearTimeout(done);
   }, [agent.id, agent.cheer]);
-  const owner = useOffice((s) => s.people[personOf(agent.owner)]?.handle) ?? useAgents((s) => s.names[agent.owner]);
+  const present = useOffice((s) => s.people[personOf(agent.owner)]?.handle);
+  const known = useAgents((s) => s.names[agent.owner]);
+  const owner = present ?? known;
   const gesture: Gesture = cheering ? "jump" : agent.doing === "knocking" ? "interact-right" : agent.doing === "asking" ? "emote-yes" : "idle";
   const sub = agent.doing === "working" && agent.task ? agent.task.text : DOING[agent.doing];
   return (

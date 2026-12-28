@@ -132,6 +132,8 @@ test("only an admin changes the office, and it's kept", async () => {
   assert.ok(!ada.heard.some(({ type }) => type === "items"));
   ada.send({ type: "layout", items, token: "ada" });
   assert.deepEqual((await grace.until("items")).items.map(({ id }) => id), items.map(({ id }) => id));
+  ada.send({ type: "status", status: "focus", note: "writing" });
+  ada.send(inCedar);
   ada.send({ type: "look", look: { model: "male-e", colors: { "4,2": "#aa3355" } } });
   await grace.until("person", ({ person }) => person.look.model === "male-e");
   ada.leave(), grace.leave();
@@ -139,7 +141,9 @@ test("only an admin changes the office, and it's kept", async () => {
   const again = await enter("ada");
   const welcome = await again.until("welcome");
   assert.equal(welcome.items?.length, 3);
-  assert.equal(welcome.people[0]!.look.colors["4,2"], "#aa3355");
+  const [back] = welcome.people;
+  assert.equal(back!.look.colors["4,2"], "#aa3355");
+  assert.deepEqual([back!.status, back!.note, back!.walk.path], ["focus", "writing", [[7, 4]]]);
   again.leave();
 });
 

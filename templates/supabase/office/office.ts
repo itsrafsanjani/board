@@ -125,6 +125,11 @@ export function go(way: Pick<Walk, "path" | "sit">): void {
 }
 export const setStatus = (status: Status, note: string) => tell({ type: "status", status, note });
 export const setLook = (look: Look) => tell({ type: "look", look });
+/** Everyone on the board, for an admin giving out desks. */
+export async function membersOf(): Promise<{ userId: string; handle: string }[]> {
+  const response = await given.call("/-/members").catch(() => null);
+  return response?.ok ? ((await response.json()) as { members: Member[] }).members : [];
+}
 export async function saveLayout(items: Item[]): Promise<void> {
   const token = await given.token();
   if (token) tell({ type: "layout", items, token });

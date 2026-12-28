@@ -4,7 +4,7 @@ import { EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
 import { useFurniture } from "./furniture.ts";
-import { useShown } from "./Editor.tsx";
+import { useEditor, useShown } from "./Editor.tsx";
 import { Room } from "./Room.tsx";
 import { FLOOR, placeOf, type Item, type Point, type Walk } from "./world.ts";
 import { now } from "./clock.ts";
@@ -26,7 +26,9 @@ function Furnished({ items }: { items: Item[] }) {
 }
 
 /** Looks at the office from one corner, always. Dragging looks around, and walking brings you back into view. */
-function View({ follow, still }: { follow: Walk | null; still: boolean }) {
+function View({ follow }: { follow: Walk | null }) {
+  // A piece being moved doesn't take the view with it.
+  const still = useEditor((s) => s.held !== null);
   // The controls are made again once the camera is, so the ones in use are asked for, not kept.
   const view = useThree((state) => state.controls) as unknown as CameraControls | null;
   const free = useRef(false);
@@ -50,12 +52,12 @@ function View({ follow, still }: { follow: Walk | null; still: boolean }) {
   return <CameraControls makeDefault enabled={!still} minPolarAngle={TILT} maxPolarAngle={TILT} minAzimuthAngle={Math.PI / 4} maxAzimuthAngle={Math.PI / 4} minZoom={16} maxZoom={110} smoothTime={0.28} mouseButtons={{ left: 4, right: 4, middle: 32, wheel: 32 }} touches={{ one: 128, two: 65536, three: 0 }} />;
 }
 
-export function Scene({ items, follow, still = false, onFloor, children, fine = true }: { items: Item[]; follow: Walk | null; still?: boolean; onFloor?: ((at: Point) => void) | undefined; children?: ReactNode; fine?: boolean }) {
+export function Scene({ items, follow, onFloor, children, fine = true }: { items: Item[]; follow: Walk | null; onFloor?: ((at: Point) => void) | undefined; children?: ReactNode; fine?: boolean }) {
   return (
     <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 2]} gl={{ antialias: !fine, toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 }}>
       <color attach="background" args={["#f6eadb"]} />
       <OrthographicCamera makeDefault zoom={Math.max(26, Math.min(innerWidth / 34, 52))} near={0.1} far={160} position={[SIDE, UP, SIDE]} />
-      <View follow={follow} still={still} />
+      <View follow={follow} />
       <hemisphereLight args={["#fffaf2", "#e3bfa0", 1.75]} />
       <directionalLight position={[FLOOR.w / 2 + 12, 24, FLOOR.d / 2 + 5]} color="#ffe9cc" intensity={2.3} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
         <orthographicCamera attach="shadow-camera" args={[-22, 22, 20, -20, 1, 70]} />
