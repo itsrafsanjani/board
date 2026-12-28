@@ -1,0 +1,11 @@
+{
+  // The page, as static files on Cloudflare Workers: `pnpm build:web`, then `wrangler deploy`. No Worker code runs.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "board-supabase",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // The page makes its own paths, like /c/general: each is answered with index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

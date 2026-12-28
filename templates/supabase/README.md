@@ -37,7 +37,8 @@ Without hosting anything, `vb inspect` opens the board from your machine with a 
 [the CLI](#the-cli-and-agents)). To give people a page to sign in to:
 
 1. Run `pnpm build:web`. It writes `dist/`.
-2. Upload `dist/` to a static host. For Cloudflare Pages: `pnpm dlx wrangler pages deploy dist`.
+2. Upload `dist/` to a static host. For Cloudflare Workers, where static files are free: `pnpm dlx wrangler deploy`.
+   `wrangler.jsonc` has the Worker's name. A Worker of yours that already has that name is replaced, so change it first.
 
 To serve it under a path, build with `BASE_PATH=/that-path`. GitHub asks people
 [not to send passwords](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)

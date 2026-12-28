@@ -7,3 +7,4 @@ supabase/.branches
 supabase/functions/board/index.js
 *.tsbuildinfo
 !.env.example
+.wrangler
