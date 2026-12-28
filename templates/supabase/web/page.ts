@@ -53,7 +53,7 @@ async function signIn(): Promise<void> {
     said.textContent = error.message;
     button.disabled = false;
   });
-  door("board", form);
+  door(document.title, form);
 }
 
 /** Sets a password with a link an admin made. The link is used on submit, so opening it, as a chat's preview does, uses nothing. */
