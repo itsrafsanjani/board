@@ -1,6 +1,7 @@
 import { Html } from "@react-three/drei";
 import { useMemo } from "react";
 import { CanvasTexture, RepeatWrapping, Shape, SRGBColorSpace } from "three";
+import { labels } from "./labels.ts";
 import { FLOOR, GLASS, ZONES, type Zone } from "./world.ts";
 
 // The shell of the office: its floor, its two back walls with their windows, the glass rooms, and the rugs.
@@ -117,7 +118,7 @@ export function Room() {
       {TEAMS.map((at, i) => <Rug key={i} at={at} color={TEAM_COLORS[i]!} inset={0} />)}
       {ZONES.map((zone) => <Rug key={zone.id} at={zone.at} color={zone.color} />)}
       {ZONES.map(({ id, name, at: [x, z, w], room }) => (
-        <Html key={id} position={[x + w / 2, room ? 2.05 : 2.35, room ? z + 0.4 : z + 0.4]} center zIndexRange={[5, 0]} pointerEvents="none"><span className="zone">{name}</span></Html>
+        <Html key={id} position={[x + w / 2, room ? 2.05 : 2.35, room ? z + 0.4 : z + 0.4]} center portal={labels} zIndexRange={[5, 0]} pointerEvents="none"><span className="zone">{name}</span></Html>
       ))}
     </group>
   );

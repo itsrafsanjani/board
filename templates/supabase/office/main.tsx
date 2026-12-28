@@ -9,6 +9,7 @@ import { emote, enter, go, modelOf, notice, office, onOffice, setStatus, tell, u
 import { STATUSES, type Status } from "./protocol.ts";
 import { standBy, straight, wayTo } from "./routes.ts";
 import { Scene } from "./Scene.tsx";
+import { labels } from "./labels.ts";
 import { knock, ping } from "./sounds.ts";
 import { World } from "./World.tsx";
 import { placeOf, roomAt, together, ZONES, type Point } from "./world.ts";
@@ -241,6 +242,7 @@ function App() {
           <World onPick={(id) => !editing && setPicked(id)} onTasks={() => show("/tasks")} target={target} />
           <Editor.InScene />
         </Scene>
+        <div className="labels" ref={(layer) => void (layer && (labels.current = layer))} />
         <div className="brand"><b>{document.title}</b><span><Users size={14} />{Object.keys(people).length}</span></div>
         {!editing && <Tiles />}
         {!editing && <Knocks openThread={openThread} />}

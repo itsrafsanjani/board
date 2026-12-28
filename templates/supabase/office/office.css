@@ -27,6 +27,7 @@ canvas:focus-visible { outline: none; }
 .dot.available, .dot.idle { background: var(--good); } .dot.busy, .dot.working { background: var(--busy); } .dot.focus, .dot.asking { background: var(--focus); } .dot.knocking { background: var(--main); animation: beat 1s infinite; }
 
 /* What floats over the floor */
+.labels { position: absolute; inset: 0; isolation: isolate; overflow: hidden; pointer-events: none; }
 .zone { padding: 3px 11px; border-radius: 99px; background: #fffaf2d9; color: #7a5a42; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .above { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(-50%); }
 .tag { display: flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 99px; background: #fffaf2eb; box-shadow: 0 1px 4px #6b452a33; font-size: 12px; font-weight: 800; white-space: nowrap; }

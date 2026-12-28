@@ -5,6 +5,7 @@ import { type Group, Mesh, type MeshStandardMaterial, type Texture } from "three
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { placeOf, type Walk } from "./world.ts";
 import { now } from "./clock.ts";
+import { labels } from "./labels.ts";
 import { repainted } from "./paint.ts";
 
 const base = document.querySelector<HTMLMetaElement>('meta[name="inspect-base"]')?.content ?? "";
@@ -74,7 +75,7 @@ export function Person({ look, colors, walk, gesture = "idle", dim = false, tag,
   return (
     <group ref={group} onClick={onClick && ((event) => { event.stopPropagation(); if (event.delta < 6) onClick(); })}>
       <primitive object={body} scale={SIZE} />
-      {tag && <Html position={[0, height, 0]} center zIndexRange={[20, 0]} pointerEvents="none">{tag}</Html>}
+      {tag && <Html position={[0, height, 0]} center portal={labels} zIndexRange={[20, 6]} pointerEvents="none">{tag}</Html>}
     </group>
   );
 }
