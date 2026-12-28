@@ -13,7 +13,8 @@ const MINUTE = 60_000;
 /** A page says hello every 10 minutes. One that hasn't for this long may have lost its membership, and is let go. */
 const TRUST = 25 * MINUTE;
 const LARGEST = 96 * 1024;
-const DOOR: Point = [18.2, 5.4];
+/** Where people come in: a stretch of open floor, so two don't land on each other. */
+const DOOR: Point = [15.4, 4.4];
 
 const isText = (value: unknown, most: number): value is string => typeof value === "string" && value.length <= most;
 const isPoint = (value: unknown): value is Point =>
@@ -156,7 +157,7 @@ export class Office extends Server<Env> {
       look: look ?? { model: "", colors: {} },
       status: left?.status ?? "available",
       note: left?.note ?? "",
-      walk: left?.walk ?? { path: [[near(DOOR[0] + Math.random() * 1.6), near(DOOR[1] + Math.random())]], at: Date.now() },
+      walk: left?.walk ?? { path: [[near(DOOR[0] + Math.random() * 4.6), near(DOOR[1] + Math.random() * 1.6)]], at: Date.now() },
       checked: Date.now(),
     };
     socket.setState(seat);
