@@ -14,6 +14,7 @@
     "member": "node --env-file-if-exists=.env.local scripts/member.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "node --test test/roles.test.ts",
+    "test:office": "node --test test/office.test.ts",
     "test:e2e": "node --env-file-if-exists=.env.local --test test/e2e.test.ts"
   },
   "dependencies": {
