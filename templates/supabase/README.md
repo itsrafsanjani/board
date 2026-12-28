@@ -122,7 +122,7 @@ opens it can set the password, so send it privately.
 role further, a channel at a time. They name a person by their user ID, which `vb whoami` shows.
 
 Removing a member ends their sessions here and their tokens within seconds. A feed they have open ends
-within two minutes. Messages they had scheduled still go out: cancel those first, with `vb schedules`.
+within two minutes, and the office lets them go within ten. Messages they had scheduled still go out: cancel those first, with `vb schedules`.
 
 ## The CLI and agents
 

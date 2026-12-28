@@ -1,6 +1,6 @@
 # The office: plan
 
-A 3D office as the board's main screen. What was decided:
+A 3D office as the board's main screen. It's built, and the README says how to use it. What was decided:
 
 | Decision | Choice |
 | --- | --- |

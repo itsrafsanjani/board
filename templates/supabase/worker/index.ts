@@ -12,8 +12,8 @@ type Left = Pick<Someone, "status" | "note" | "walk">;
 type Member = Pick<Someone, "id" | "handle" | "role">;
 
 const MINUTE = 60_000;
-/** A page says hello every 10 minutes. One that hasn't for this long may have lost its membership, and is let go. */
-const TRUST = 25 * MINUTE;
+/** A page says hello every 4 minutes. One that hasn't for this long may have lost its membership, and is let go. */
+const TRUST = 9 * MINUTE;
 const LARGEST = 96 * 1024;
 /** Where people come in: a stretch of open floor, so two don't land on each other. */
 const DOOR: Point = [15.4, 4.4];
@@ -192,7 +192,7 @@ export class Office extends Server<Env> {
       if (!seat) socket.close(1013, "say hello first");
       else if (Date.now() - seat.checked > TRUST) socket.close(CLOSED.unauthorized, "say hello again");
     }
-    if (anyone) await this.ctx.storage.setAlarm(Date.now() + 5 * MINUTE);
+    if (anyone) await this.ctx.storage.setAlarm(Date.now() + 2 * MINUTE);
   }
 }
 

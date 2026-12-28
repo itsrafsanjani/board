@@ -111,7 +111,7 @@ export function enter(from: Given): void {
     if (event.code === CLOSED.unauthorized && ++refused > 2) return socket?.close(), set({ link: "out" });
     if (office().link === "in") set({ link: "connecting" });
   });
-  setInterval(() => void (office().link === "in" && hello()), 10 * 60_000);
+  setInterval(() => void (office().link === "in" && hello()), 4 * 60_000);
 }
 
 export const you = (): Someone | undefined => office().people[office().you];
