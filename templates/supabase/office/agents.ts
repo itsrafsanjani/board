@@ -2,7 +2,7 @@ import type { BoardEventView, MessageView } from "@vercel/board";
 import { create } from "zustand";
 import { now } from "./clock.ts";
 import { notice, office, say, useOffice, whereIs, type Given } from "./office.ts";
-import { standNear, wayTo } from "./routes.ts";
+import { standBy, standNear, wayTo } from "./routes.ts";
 import type { Point, Walk } from "./world.ts";
 
 // The agents in the office. Nothing tells the office about them but the board: each one is a profile
@@ -43,6 +43,9 @@ const order = (id: string) => Object.keys(known().agents).sort().indexOf(id);
 export const plain = (text: string) => text.replace(/@\[([^\]]+)\]/g, (_, id: string) => `@${known().names[id] ?? id.split("+").at(-1) ?? "someone"}`).replace(/\s+/g, " ").trim();
 const short = (text: string, most = 90) => (text.length > most ? `${text.slice(0, most - 1)}…` : text);
 
+/** Where everybody else is, or is on the way to. */
+export const crowd = (but: string): Point[] => [...Object.values(office().people), ...Object.values(known().agents)].filter(({ id }) => id !== but).map(({ walk }) => walk.path.at(-1)!);
+
 function goalOf(agent: Agent): { at: Point; sit?: number } {
   const { seats, items, people } = office();
   const benches = seats.filter(({ item }) => item.kind === "bench");
@@ -51,7 +54,9 @@ function goalOf(agent: Agent): { at: Point; sit?: number } {
     const bench = benches[place % Math.max(1, benches.length)];
     if (bench && place < benches.length) return { at: bench.at, sit: bench.facing };
   }
-  const beside = ([x, z]: Point): Point => [x + 0.75, z + 0.35];
+  const here = agent.walk.path.at(-1)!;
+  // Already by them is near enough: it doesn't shuffle round each time somebody passes.
+  const beside = (at: Point): Point => (Math.hypot(here[0] - at[0], here[1] - at[1]) < 1.6 ? here : (standBy(office().ground, at, crowd(agent.id)) ?? at));
   if (agent.doing === "knocking") {
     const owner = people[personOf(agent.owner)];
     const desk = items.find((item) => item.owner === personOf(agent.owner));

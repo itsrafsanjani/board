@@ -77,7 +77,7 @@ function TaskWall({ onOpen }: { onOpen: () => void }) {
       { title: "In progress", color: "#e08a3c", some: all.filter(({ task }) => task.state === "claimed" || task.state === "blocked") },
       { title: "Done", color: "#5ba06a", some: all.filter(({ task }) => task.state === "completed") },
     ];
-    draw.fillStyle = "#fffdf8";
+    draw.fillStyle = "#fbf4e8";
     draw.fillRect(0, 0, 1600, 560);
     const cut = (text: string, most: number) => {
       let kept = text;
@@ -95,7 +95,7 @@ function TaskWall({ onOpen }: { onOpen: () => void }) {
       draw.textAlign = "right", draw.fillText(String(some.length), x + 474, 61), (draw.textAlign = "left");
       some.slice(0, 4).forEach(({ text, task }, row) => {
         const y = 106 + row * 110;
-        draw.fillStyle = task.state === "blocked" ? "#fde3dc" : "#f6eee2";
+        draw.fillStyle = task.state === "blocked" ? "#fde3dc" : "#fffdf8";
         draw.beginPath(), draw.roundRect(x, y, 498, 98, 14), draw.fill();
         draw.fillStyle = "#3f2d20";
         draw.font = "700 33px Nunito, sans-serif";

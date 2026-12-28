@@ -30,7 +30,9 @@ export async function passOn(path: string, asked: Promise<Response>): Promise<Re
     void listen(ours);
     return new Response(theirs, { status: response.status, headers: response.headers });
   }
-  void response.clone().json().then(({ events }: { events?: BoardEventView[] }) => events && tell(events, false), () => {});
+  // The page opens with the newest events, asked for by `last`. What it asks for `after` those is happening now.
+  const live = !new URLSearchParams(path.split("?")[1]).has("last");
+  void response.clone().json().then(({ events }: { events?: BoardEventView[] }) => events && tell(events, live), () => {});
   return response;
 }
 

@@ -1,6 +1,6 @@
 import PF from "pathfinding";
 import { CATALOG } from "./catalog.ts";
-import { beside, FLOOR, GLASS, type Item, type Point, type Walk } from "./world.ts";
+import { beside, FLOOR, GLASS, roomAt, type Item, type Point, type Walk } from "./world.ts";
 
 // Ways through the office: a grid of what's in the way, and PathFinding.js to find a path over it.
 
@@ -50,6 +50,18 @@ export function standNear(ground: Ground, [x, z]: Point): Point | null {
       if (at[0] > 0 && at[1] > 0 && at[0] < FLOOR.w && at[1] < FLOOR.d && isFree(ground, at)) return at;
     }
   return null;
+}
+
+/** Somewhere to stand by a point, in reach of it and out of everyone else's way: `others` is where they are. */
+export function standBy(ground: Ground, at: Point, others: Point[]): Point | null {
+  const room = roomAt(at);
+  for (const far of [0.85, 1.15, 1.5])
+    // To the left and right as the screen has it first, so nobody hides behind anybody.
+    for (const turn of [7, 3, 0, 2, 6, 4, 1, 5]) {
+      const spot: Point = [at[0] + Math.cos((turn * Math.PI) / 4) * far, at[1] + Math.sin((turn * Math.PI) / 4) * far];
+      if (spot[0] > 0 && spot[1] > 0 && spot[0] < FLOOR.w && spot[1] < FLOOR.d && roomAt(spot) === room && isFree(ground, spot) && !others.some((one) => Math.hypot(one[0] - spot[0], one[1] - spot[1]) < 0.6)) return spot;
+    }
+  return standNear(ground, at);
 }
 
 /** The way from one place to another, or null when there's none. With a seat, it ends in it. */

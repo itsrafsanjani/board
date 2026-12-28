@@ -1,13 +1,13 @@
 import { Armchair, CircleUserRound, Hammer, Inbox, KeyRound, ListTodo, LogOut, MessagesSquare, Mic, MicOff, MonitorUp, Smile, Users, Video, VideoOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { answer, knocksFor, plain, readAll, useAgents, watchAgents } from "./agents.ts";
+import { answer, crowd, knocksFor, plain, readAll, useAgents, watchAgents } from "./agents.ts";
 import { loudness, startCalls, toggleCamera, toggleMic, toggleScreen, useCalls } from "./calls.ts";
 import { Editor, useEditor } from "./Editor.tsx";
 import { Designer } from "./Designer.tsx";
 import { emote, enter, go, modelOf, notice, office, onOffice, setStatus, tell, useOffice, whereIs, type Given } from "./office.ts";
 import { STATUSES, type Status } from "./protocol.ts";
-import { straight, wayTo } from "./routes.ts";
+import { standBy, straight, wayTo } from "./routes.ts";
 import { Scene } from "./Scene.tsx";
 import { knock, ping } from "./sounds.ts";
 import { World } from "./World.tsx";
@@ -168,7 +168,7 @@ function Picked({ id, close, openThread, chat }: { id: string; close: () => void
       {person?.note && <p>{person.note}</p>}
       {agent && <p>{agent.doing === "working" ? `Working on: ${agent.task?.text}` : agent.doing === "knocking" ? `Waiting for an answer about: ${agent.task?.text}` : agent.doing === "asking" ? "Talking to a colleague" : agent.doing === "asleep" ? "Not running right now, as far as the board knows" : "Free for its next task"}</p>}
       <footer>
-        {person && !mine && <><button type="button" onClick={() => (tell({ type: "wave", to: id }), notice(`You waved at ${person.handle}`))}>Wave</button><button type="button" className="main" onClick={() => { const [x, z] = person.walk.path.at(-1)!; walkTo([x + 0.9, z + 0.5]), close(); }}>Walk over</button></>}
+        {person && !mine && <><button type="button" onClick={() => (tell({ type: "wave", to: id }), notice(`You waved at ${person.handle}`))}>Wave</button><button type="button" className="main" onClick={() => { const spot = standBy(office().ground, person.walk.path.at(-1)!, crowd(office().you)); if (spot) walkTo(spot); close(); }}>Walk over</button></>}
         {root && <button type="button" className="main" onClick={() => openThread(root.channel, root.id)}>Open its task</button>}
         {agent && !root && <button type="button" onClick={chat}>Open the board</button>}
       </footer>
