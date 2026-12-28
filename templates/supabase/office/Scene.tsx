@@ -1,0 +1,74 @@
+import { CameraControls, OrthographicCamera } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
+import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { NeutralToneMapping, PCFShadowMap } from "three";
+import { useFurniture } from "./furniture.ts";
+import { Room } from "./Room.tsx";
+import { FLOOR, placeOf, type Item, type Point, type Walk } from "./world.ts";
+import { now } from "./clock.ts";
+
+const TILT = Math.PI / 3.35;
+/** From the middle of what it looks at to the camera. */
+const AWAY = 60;
+const [SIDE, UP] = [(Math.sin(TILT) * AWAY) / Math.SQRT2, Math.cos(TILT) * AWAY];
+
+function Furnished({ items }: { items: Item[] }) {
+  const { solid, glow } = useFurniture(items);
+  useEffect(() => () => { solid?.dispose(); glow?.dispose(); }, [solid, glow]);
+  return (
+    <>
+      {solid && <mesh geometry={solid} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.82} /></mesh>}
+      {glow && <mesh geometry={glow}><meshBasicMaterial vertexColors toneMapped={false} /></mesh>}
+    </>
+  );
+}
+
+/** Looks at the office from one corner, always. Dragging looks around, and walking brings you back into view. */
+function View({ follow }: { follow: Walk | null }) {
+  // The controls are made again once the camera is, so the ones in use are asked for, not kept.
+  const view = useThree((state) => state.controls) as unknown as CameraControls | null;
+  const free = useRef(false);
+  useEffect(() => {
+    if (!view) return;
+    const [x, z] = follow ? placeOf(follow, now()).at : [FLOOR.w / 2, FLOOR.d / 2];
+    void view.setLookAt(x + SIDE, UP, z + SIDE, x, 0, z, false);
+    const let_go = () => void (free.current = true);
+    view.addEventListener("controlstart", let_go);
+    return () => view.removeEventListener("controlstart", let_go);
+    // Only as it opens: from there the frames below keep up with you.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+  useEffect(() => void (free.current = false), [follow]);
+  useFrame(() => {
+    if (!follow || free.current) return;
+    const { at: [x, z] } = placeOf(follow, now());
+    void view?.moveTo(x, 0, z, true);
+  });
+  // camera-controls' own numbers: left drag and one finger move the view, the wheel and two fingers zoom.
+  return <CameraControls makeDefault minPolarAngle={TILT} maxPolarAngle={TILT} minAzimuthAngle={Math.PI / 4} maxAzimuthAngle={Math.PI / 4} minZoom={16} maxZoom={110} smoothTime={0.28} mouseButtons={{ left: 4, right: 4, middle: 32, wheel: 32 }} touches={{ one: 128, two: 65536, three: 0 }} />;
+}
+
+export function Scene({ items, follow, onFloor, children, fine = true }: { items: Item[]; follow: Walk | null; onFloor?: (at: Point) => void; children?: ReactNode; fine?: boolean }) {
+  return (
+    <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 2]} gl={{ antialias: !fine, toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 }}>
+      <color attach="background" args={["#f6eadb"]} />
+      <OrthographicCamera makeDefault zoom={Math.max(26, Math.min(innerWidth / 34, 52))} near={0.1} far={160} position={[SIDE, UP, SIDE]} />
+      <View follow={follow} />
+      <hemisphereLight args={["#fffaf2", "#e3bfa0", 1.75]} />
+      <directionalLight position={[FLOOR.w / 2 + 12, 24, FLOOR.d / 2 + 5]} color="#ffe9cc" intensity={2.3} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
+        <orthographicCamera attach="shadow-camera" args={[-22, 22, 20, -20, 1, 70]} />
+      </directionalLight>
+      <directionalLight position={[-8, 12, 26]} color="#cfe0ff" intensity={0.5} />
+      <Suspense fallback={null}>
+        <Room />
+        <Furnished items={items} />
+        {children}
+      </Suspense>
+      <mesh position={[FLOOR.w / 2, 0.02, FLOOR.d / 2]} rotation-x={-Math.PI / 2} visible={false} onClick={onFloor && ((event) => event.delta < 6 && onFloor([event.point.x, event.point.z]))}>
+        <planeGeometry args={[FLOOR.w, FLOOR.d]} />
+      </mesh>
+      {fine && <EffectComposer multisampling={0}><N8AO aoRadius={0.7} intensity={2} distanceFalloff={0.6} color="#5a2f1a" halfRes /><SMAA /></EffectComposer>}
+    </Canvas>
+  );
+}
