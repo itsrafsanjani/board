@@ -43,11 +43,11 @@ export function adminRoutes(options: AdminOptions) {
     ...(options.secretKey.startsWith("ey") ? { authorization: `Bearer ${options.secretKey}` } : {}),
   };
 
-  async function auth(method: string, path: string, body: object): Promise<{ id: string }> {
+  async function auth(method: string, path: string, body: object): Promise<{ id: string; hashed_token?: string }> {
     const response = await fetch(`${options.supabaseUrl}/auth/v1/admin/${path}`, { method, headers: keyHeaders, body: JSON.stringify(body) });
-    const said = (await response.json().catch(() => ({}))) as { id?: string; msg?: string; message?: string };
+    const said = (await response.json().catch(() => ({}))) as { id?: string; hashed_token?: string; msg?: string; message?: string };
     if (!response.ok || !said.id) throw new Refusal(502, "auth_failed", `Supabase Auth answered ${response.status}: ${said.msg ?? said.message ?? "no reason given"}`);
-    return { id: said.id };
+    return { ...said, id: said.id };
   }
 
   const newPassword = () => randomBytes(18).toString("base64url");
@@ -112,6 +112,14 @@ export function adminRoutes(options: AdminOptions) {
         const password = newPassword();
         await auth("PUT", `users/${id}`, { password });
         return json(200, { password });
+      }
+      if (action === "reset" && request.method === "POST") {
+        const { rows } = await pool.query("select u.email from board.app_members m join auth.users u on u.id = m.user_id where m.user_id = $1", [id]);
+        if (rows.length === 0) throw missing;
+        // Supabase makes the token and sends nothing. The page trades it for a session, once.
+        const { hashed_token: token } = await auth("POST", "generate_link", { type: "recovery", email: rows[0].email });
+        if (!token) throw new Refusal(502, "auth_failed", "Supabase Auth made no reset token");
+        return json(200, { token });
       }
       if (action === undefined && request.method === "PATCH") {
         const { role } = await bodyOf(request);

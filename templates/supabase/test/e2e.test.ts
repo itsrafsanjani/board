@@ -103,6 +103,24 @@ test("an admin closes a channel to a member by their ID", async () => {
   assert.ok(seen.includes(channel) && !seen.includes(closed), String(seen));
 });
 
+test("a reset link's token sets a password once, and only an admin makes one", async () => {
+  const email = `forgot-${run}@example.com`;
+  const { body } = await ask("/-/members", people.admin.session, { body: { email, handle: `forgot-${run}` } });
+  const path = `/-/members/${body.member.userId}/reset`;
+  for (const [bearer, status] of [[people.member.session, 403], [people.viewer.session, 403], [null, 401]] as const) assert.equal((await ask(path, bearer, { method: "POST" })).status, status);
+
+  const made = await ask(path, people.admin.session, { method: "POST" });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  const headers = { apikey: publishable, "content-type": "application/json" };
+  const use = () => fetch(`${supabase}/auth/v1/verify`, { method: "POST", headers, body: JSON.stringify({ type: "recovery", token_hash: made.body.token }) });
+  const session = await (await use()).json();
+  assert.equal(session.user.email, email);
+  const changed = await fetch(`${supabase}/auth/v1/user`, { method: "PUT", headers: { ...headers, authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ password: "one-they-chose-themselves" }) });
+  assert.equal(changed.status, 200);
+  await signIn(email, "one-they-chose-themselves");
+  assert.equal((await use()).status, 403);
+});
+
 test("a token works with vb, makes no other token, and ends with its deletion or its member's removal", async () => {
   const email = `leaver-${run}@example.com`;
   const added = await ask("/-/members", people.admin.session, { body: { email, handle: `leaver-${run}` } });

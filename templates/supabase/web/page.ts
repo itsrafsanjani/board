@@ -51,6 +51,37 @@ async function signIn(): Promise<void> {
   door("board", form);
 }
 
+/** Sets a password with a link an admin made. The link is used on submit, so opening it, as a chat's preview does, uses nothing. */
+function resetPassword(tokenHash: string): void {
+  const said = el("p", { class: "said", role: "alert" });
+  const button = el("button", { type: "submit" }, "Set password");
+  const form = el("form", {}, field("New password", { name: "password", type: "password", autocomplete: "new-password", minlength: "12", required: "" }), button, said);
+  let used = false;
+  const attempt = async (password: string): Promise<string | null> => {
+    if (!used) {
+      const { error } = await auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      if (error) return error.code === "otp_expired" ? "This link was used, or it ran out. Ask an admin for a new one." : error.message;
+      used = true;
+      history.replaceState(null, "", `${base}/`);
+    }
+    const { error } = await auth.updateUser({ password });
+    if (error) return error.message;
+    // Whoever knew the old password is signed out.
+    await auth.signOut({ scope: "others" });
+    return null;
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    said.textContent = "";
+    const failure = await attempt(String(new FormData(form).get("password")));
+    if (failure === null) return void start();
+    said.textContent = failure;
+    button.disabled = false;
+  });
+  door("Set your password", el("p", {}, "At least 12 characters."), form);
+}
+
 function runInspector(): void {
   const proxy = `${location.origin}${base}/board`;
   window.fetch = (input, init) => {
@@ -64,6 +95,9 @@ function runInspector(): void {
 }
 
 async function start(): Promise<void> {
+  // Before the session: the link may be for someone else than who's signed in here.
+  const reset = /^#reset=([\w-]+)$/.exec(location.hash)?.[1];
+  if (reset) return resetPassword(reset);
   if ((await token()) === null) return signIn();
   let me: Response;
   try {
@@ -85,4 +119,8 @@ async function start(): Promise<void> {
   runInspector();
 }
 
+// A link opened in a tab that's on the page already changes only the hash.
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#reset=")) location.reload();
+});
 void start();

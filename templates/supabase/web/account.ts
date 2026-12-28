@@ -80,6 +80,10 @@ export async function account({ auth, member, boardUrl, base, call }: Context): 
           else one.role = role.value;
         });
         return el("tr", {}, el("td", {}, one.handle), el("td", {}, one.email), el("td", {}, role), el("td", {},
+          action("Reset link", async () => {
+            const made = await ask<{ token: string }>("POST", `/-/members/${one.userId}/reset`);
+            if (made) reveal(`Send this to ${one.handle}: whoever opens it sets the password. It works once, for a limited time, and replaces any earlier link.`, `${location.origin}${base}/#reset=${made.token}`);
+          }), " ",
           action("New password", async () => {
             if (!confirm(`Give ${one.handle} a new password? The old one stops working.`)) return;
             const made = await ask<{ password: string }>("POST", `/-/members/${one.userId}/password`);

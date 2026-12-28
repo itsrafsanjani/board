@@ -52,6 +52,10 @@ An admin adds people on the page, under **Account**, or with `pnpm member add`. 
 change once they sign in. Nothing is emailed: Supabase's own mail service sends only to your
 organization's members, so send people their password yourself.
 
+**Reset link**, beside each member, makes a link that sets a new password without knowing the old one. It
+works once, and runs out after an hour unless you change how long Supabase's email links last. Whoever
+opens it can set the password, so send it privately.
+
 | Role | May |
 | --- | --- |
 | `admin` | everything, members and grants included |
