@@ -3,13 +3,14 @@
     "target": "ES2023",
     "lib": ["dom", "dom.iterable", "ES2023"],
     "types": ["node"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "esnext",
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["server", "web", "scripts", "test"]
+  "include": ["server", "web", "office", "scripts", "test"]
 }
