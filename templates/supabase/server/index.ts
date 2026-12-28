@@ -58,7 +58,8 @@ Deno.serve(
     publishableKey: key("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"),
     secretKey,
     ownerKeys: [...Object.values(JSON.parse(process.env.SUPABASE_SECRET_KEYS || "{}") as Record<string, string>), process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""],
-    tickSecret: process.env.BOARD_TICK_SECRET,
+    // In Vault, where the cron job reads it too: `pnpm run deploy` puts it there.
+    tickSecret: async () => (await pool.query("select decrypted_secret as secret from vault.decrypted_secrets where name = 'board_tick_secret'")).rows[0]?.secret,
     waitUntil: (task) => EdgeRuntime.waitUntil(task),
   }),
 );

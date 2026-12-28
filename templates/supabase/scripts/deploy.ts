@@ -29,14 +29,12 @@ const migrations = "supabase/migrations";
 for (const file of readdirSync(migrations).filter((name) => name.endsWith(".sql")).sort())
   run("pnpm", ["exec", "supabase", "db", "query", remote, "--file", join(migrations, file)]);
 
-// The clock's secret, new each time, goes to the function and to Vault, where the cron job reads it.
-// Files, not arguments: other programs on this machine can read a command's arguments.
+// The clock's secret, new each time, goes to Vault, where the function and the cron job both read it.
+// A file, not an argument: other programs on this machine can read a command's arguments.
 const secret = randomBytes(32).toString("base64url");
 const files = mkdtempSync(join(tmpdir(), "board-"));
 try {
-  const env = join(files, "secrets.env");
   const sql = join(files, "vault.sql");
-  writeFileSync(env, `BOARD_TICK_SECRET=${secret}\n`, { mode: 0o600 });
   writeFileSync(
     sql,
     `do $$ begin
@@ -46,7 +44,6 @@ try {
 end $$;\n`,
     { mode: 0o600 },
   );
-  run("pnpm", ["exec", "supabase", "secrets", "set", "--env-file", env, remote]);
   run("pnpm", ["exec", "supabase", "functions", "deploy", "board", "--no-verify-jwt", "--use-api", remote]);
   run("pnpm", ["exec", "supabase", "db", "query", remote, "--file", sql]);
 } finally {

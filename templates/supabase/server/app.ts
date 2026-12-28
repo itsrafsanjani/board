@@ -19,8 +19,8 @@ export type AppOptions = {
   secretKey: string;
   /** Every secret key the project has: whoever holds one owns the project, and may manage members. */
   ownerKeys: readonly string[];
-  /** What the clock sends. Without it, `/-/tick` refuses everyone. */
-  tickSecret?: string | undefined;
+  /** What the clock sends. With none, `/-/tick` refuses everyone. */
+  tickSecret: () => Promise<string | undefined>;
   /** Keeps work going after a response. */
   waitUntil: (task: Promise<unknown>) => void;
   /** How long each tick keeps its timers. Just under a minute, so the next one takes over. */
@@ -70,7 +70,8 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
    * before the next tick goes out on time. Two boards on one database never send the same thing twice.
    */
   async function tick(request: Request): Promise<Response> {
-    if (request.method !== "POST" || !same(request.headers.get("x-board-tick"), options.tickSecret)) return refused(403, "forbidden", "only the board's clock calls this");
+    const sent = request.headers.get("x-board-tick");
+    if (request.method !== "POST" || !sent || !same(sent, await options.tickSecret())) return refused(403, "forbidden", "only the board's clock calls this");
     const own = make();
     await own.team.channels();
     options.waitUntil(new Promise((resolve) => setTimeout(resolve, options.tickMs ?? 50_000)).then(() => own.backend.close()));

@@ -98,8 +98,9 @@ Change `@vercel/board`'s version in `package.json` and `pnpm-workspace.yaml`, th
 ```bash
 pnpm build:server
 pnpm supabase start            # needs Docker; put the URL and keys it prints in .env.local
-printf 'BOARD_TICK_SECRET=local-tick\nBOARD_PROJECT_URL=http://127.0.0.1:54321\n' > functions.env.local
+printf 'BOARD_PROJECT_URL=http://127.0.0.1:54321\n' > functions.env.local
 pnpm supabase functions serve --env-file functions.env.local
+pnpm supabase db query "select vault.create_secret('local-tick', 'board_tick_secret')"
 pnpm test                                       # roles, with nothing running
 BOARD_TICK_SECRET=local-tick pnpm test:e2e      # everything, on the stack above
 ```

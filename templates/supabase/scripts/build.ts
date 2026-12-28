@@ -30,7 +30,8 @@ async function server() {
       },
     }],
     // `pg` is CommonJS, and asks for Node's modules with `require`; Deno has no globals of Node's.
-    banner: { js: 'import{createRequire as __cr}from"node:module";import __process from"node:process";import{Buffer as __Buffer}from"node:buffer";const require=__cr(import.meta.url);globalThis.process??=__process;globalThis.Buffer??=__Buffer;' },
+    // It's only ever asked for built-in modules, so the path it looks from doesn't matter, and the file runs from any URL.
+    banner: { js: 'import{createRequire as __cr}from"node:module";import __process from"node:process";import{Buffer as __Buffer}from"node:buffer";const require=__cr("file:///");globalThis.process??=__process;globalThis.Buffer??=__Buffer;' },
     logLevel: "warning",
   });
   console.log("built supabase/functions/board/index.js");
