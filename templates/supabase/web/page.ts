@@ -135,7 +135,7 @@ async function start(): Promise<void> {
     return door("The office didn't load", el("p", {}, "It may be updating. Give it a minute."), again, el("a", { href: classic }, "Open the board on its own"));
   }
   sessionStorage.removeItem("office.again");
-  office.openOffice({ member: member as Member, base, token, call: toBoard, signOut: async () => void (await auth.signOut({ scope: "local" })) });
+  office.openOffice({ member: member as Member, base, boardUrl, token, call: toBoard, signOut: async () => void (await auth.signOut({ scope: "local" })) });
 }
 
 // A link opened in a tab that's on the page already changes only the hash.

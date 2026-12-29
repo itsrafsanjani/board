@@ -1,17 +1,18 @@
-import { Armchair, Inbox, KeyRound, ListTodo, LogOut, MessageSquareText, Mic, MicOff, MonitorUp, Send, Shirt, Smile, Sofa, Users, Video, VideoOff, X } from "lucide-react";
+import { Armchair, Bot, Inbox, KeyRound, ListTodo, LogOut, MessageSquareText, Mic, MicOff, MonitorUp, Send, Shirt, Smile, Sofa, Users, Video, VideoOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { answer, crowd, knocksFor, plain, readAll, useAgents, watchAgents } from "./agents.ts";
 import { loudness, startCalls, toggleCamera, toggleMic, toggleScreen, useCalls } from "./calls.ts";
 import { Editor, useEditor } from "./Editor.tsx";
 import { Designer } from "./Designer.tsx";
-import { emote, enter, go, modelOf, notice, office, onOffice, setStatus, tell, useOffice, whereIs, type Given } from "./office.ts";
-import { usePortrait } from "./portraits.ts";
+import { emote, enter, go, notice, office, onOffice, setStatus, tell, useOffice, whereIs, type Given } from "./office.ts";
 import { STATUSES, type Someone, type Status } from "./protocol.ts";
 import { standBy, straight, wayTo, type Seat } from "./routes.ts";
 import { Scene } from "./Scene.tsx";
 import { labels } from "./labels.ts";
 import { knock, ping } from "./sounds.ts";
+import { Face, Talk } from "./Talk.tsx";
+import { countInbox, freshWith, ownerOf, startTalk, useTalk } from "./talk.ts";
 import { World } from "./World.tsx";
 import { isOpen, isTaken, placeOf, roomAt, together, ZONES, type Point } from "./world.ts";
 import { now } from "./clock.ts";
@@ -80,12 +81,6 @@ function useKeys(): void {
   }, []);
 }
 
-/** Somebody's portrait, from their own character. */
-function Face({ of, size = 36 }: { of: Pick<Someone, "id" | "look"> | "robot"; size?: number }) {
-  const picture = usePortrait(`${given.base}/models/people/${of === "robot" ? of : modelOf(of)}.glb`, of === "robot" ? {} : of.look.colors);
-  return <span className="face" style={{ width: size, height: size }}>{picture && <img alt="" src={picture} />}</span>;
-}
-
 function Sees({ stream, mirror }: { stream: MediaStream; mirror?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => void (video.current!.srcObject = stream), [stream]);
@@ -134,7 +129,7 @@ function Tiles() {
   );
 }
 
-function Knocks({ openThread }: { openThread: (channel: string, id: string) => void }) {
+function Knocks({ open, except }: { open: (id: string) => void; except: string | null }) {
   const you = useOffice((s) => s.you);
   const quiet = useOffice((s) => s.people[s.you]?.status === "focus");
   const state = useAgents();
@@ -145,14 +140,16 @@ function Knocks({ openThread }: { openThread: (channel: string, id: string) => v
     if (fresh.length > 0 && !quiet) knock();
     heard.current = new Set(waiting.map(({ id, version }) => `${id} ${version}`));
   }, [waiting.map(({ id, version }) => `${id} ${version}`).join()]);
-  if (waiting.length === 0) return null;
+  // The one that's open beside the office is answered there.
+  const shown = waiting.filter(({ id }) => id !== except);
+  if (shown.length === 0) return null;
   return (
     <div className="knocks">
-      {waiting.slice(0, 3).map((root) => {
+      {shown.slice(0, 3).map((root) => {
         const by = state.blockers[root.id];
-        return <Knock key={root.id} id={root.id} who={by ? (state.agents[by]?.name ?? "Your agent") : "Your agent"} asks={plain(root.task.blocked?.reason ?? "")} about={plain(root.text)} open={() => openThread(root.channel, root.id)} />;
+        return <Knock key={root.id} id={root.id} who={by ? (state.agents[by]?.name ?? "Your agent") : "Your agent"} asks={plain(root.task.blocked?.reason ?? "")} about={plain(root.text)} open={() => open(root.id)} />;
       })}
-      {waiting.length > 3 && <p>and {waiting.length - 3} more in Tasks</p>}
+      {shown.length > 3 && <p>and {shown.length - 3} more in Tasks</p>}
     </div>
   );
 }
@@ -169,7 +166,7 @@ function Knock({ id, who, asks, about, open }: { id: string; who: string; asks: 
   );
 }
 
-function Picked({ id, close, openThread, chat }: { id: string; close: () => void; openThread: (channel: string, id: string) => void; chat: () => void }) {
+function Picked({ id, close, show }: { id: string; close: () => void; show: (path: string) => void }) {
   const person = useOffice((s) => s.people[id]);
   const { agents, tasks, names } = useAgents();
   const agent = agents[id];
@@ -180,20 +177,21 @@ function Picked({ id, close, openThread, chat }: { id: string; close: () => void
   return (
     <div className="card picked">
       <button type="button" className="close" aria-label="Close" onClick={close}><X size={16} /></button>
-      <header><Face of={person ?? "robot"} size={56} /><div><b>{person?.handle ?? agent!.name}</b><small>{person ? `${STATUS[person.status].name}${at ? `, in ${ZONES.find((zone) => zone.id === at)!.name}` : ""}` : `${names[agent!.owner] ?? "Someone"}'s agent`}</small></div></header>
+      <header><Face of={person ?? "robot"} size={56} /><div><b>{person?.handle ?? agent!.name}</b><small>{person ? `${STATUS[person.status].name}${at ? `, in ${ZONES.find((zone) => zone.id === at)!.name}` : ""}` : ownerOf(id) === `supabase:user:${office().you}` ? "Your agent" : `${names[agent!.owner] ?? "Someone"}'s agent`}</small></div></header>
       {person?.note && <p>{person.note}</p>}
-      {agent && <p>{agent.doing === "working" ? `Working on: ${agent.task?.text}` : agent.doing === "knocking" ? `Waiting for an answer about: ${agent.task?.text}` : agent.doing === "asking" ? "Talking to a colleague" : agent.doing === "asleep" ? "Not running right now, as far as the board knows" : "Free for its next task"}</p>}
+      {agent && <p>{agent.doing === "working" ? `Working on: ${agent.task?.text}` : agent.doing === "knocking" ? `Waiting for an answer about: ${agent.task?.text}` : agent.doing === "asking" ? "Talking to a colleague" : agent.doing === "asleep" ? "Quiet for a while. It gets your message when it next looks at the board" : "Free for its next task"}</p>}
       <footer>
         {person && !mine && <><button type="button" onClick={() => (tell({ type: "wave", to: id }), notice(`You waved at ${person.handle}`))}>Wave</button><button type="button" className="main" onClick={() => { const spot = standBy(office().ground, person.walk.path.at(-1)!, crowd(office().you)); if (spot) walkTo(spot); close(); }}>Walk over</button></>}
-        {root && <button type="button" className="main" onClick={() => openThread(root.channel, root.id)}>Open its task</button>}
-        {agent && !root && <button type="button" onClick={chat}>Open the board</button>}
+        {root && <button type="button" onClick={() => show(`#thread/${root.id}`)}>Open its task</button>}
+        {agent && <button type="button" className="main" onClick={() => (show(`#agents/${id}`), close())}>Message</button>}
       </footer>
     </div>
   );
 }
 
 let given: Given;
-type Side = "/" | "/activity" | "/tasks" | string;
+/** Where the panel is: a path of the board's own page, or with a #, one of the office's. */
+type Side = string;
 
 function App() {
   const link = useOffice((s) => s.link);
@@ -210,17 +208,20 @@ function App() {
   const [target, setTarget] = useState<Point | null>(null);
   const [text, setText] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
-  const first = useRef(`${given.base}/classic${side ?? "/"}`);
+  const first = useRef(`${given.base}/classic${side?.startsWith("/") ? side : "/"}`);
   const editing = useEditor((s) => s.draft !== null);
   useKeys();
 
   const show = useCallback((path: Side) => {
-    setSide(path), setSheet(null), readAll();
+    setSide(path), setSheet(null);
+    if (path.startsWith("#")) return;
+    readAll();
     frame.current?.contentWindow?.postMessage({ go: `${given.base}/classic${path}` }, location.origin);
   }, []);
-  const openThread = useCallback((channel: string, id: string) => show(`/c/${channel}?thread=${id}`), [show]);
-  useEffect(() => (side === null || side.startsWith("/c/") ? localStorage.removeItem("office.side") : localStorage.setItem("office.side", side)), [side]);
-  useEffect(() => void (side !== null && unread > 0 && readAll()), [side, unread]);
+  useEffect(() => (side === null || /^(\/c\/|#thread|#connect)/.test(side) ? localStorage.removeItem("office.side") : localStorage.setItem("office.side", side)), [side]);
+  // What you read in the panel's own page is read here too.
+  useEffect(() => (side === null || side.startsWith("/") ? countInbox() : undefined), [side]);
+  useEffect(() => void (side?.startsWith("/") && unread > 0 && readAll()), [side, unread]);
   useEffect(() => onOffice((message) => {
     if (message.type !== "wave") return;
     const one = office().people[message.id];
@@ -253,15 +254,22 @@ function App() {
   );
   const toggle = (path: string) => () => (opened(path) ? setSide(null) : show(path));
   const open = (what: typeof sheet) => () => setSheet(sheet === what ? null : what);
-  const opened = (path: string) => side === path;
+  const opened = (path: string) => side === path || (path === "#agents" && /^#(agents|thread|connect)/.test(side ?? ""));
+  const news = useTalk();
+  const held = useAgents();
+  // Threads where an agent has a question for you, or has written something you haven't read.
+  const waiting = me ? new Set([...knocksFor(held, me.id).map(({ id }) => id), ...freshWith(news)]).size : 0;
+  // And the inbox counts the rest.
+  const inbox = Math.max(0, news.inbox - freshWith(news).length);
 
   return (
     <div className={`office${side !== null && !editing ? " with-side" : ""}`}>
       <nav className="rail" aria-label="Office">
         <span className="mark" title={document.title}><Send size={19} strokeWidth={2.4} /></span>
-        {place("Inbox", <Inbox size={21} />, opened("/"), toggle("/"))}
+        {place("Agents", <Bot size={21} />, opened("#agents"), toggle("#agents"), waiting)}
+        {place("Inbox", <Inbox size={21} />, opened("/"), toggle("/"), inbox)}
         {place("Chat", <MessageSquareText size={21} />, opened("/activity"), toggle("/activity"), unread)}
-        {place("Tasks", <ListTodo size={21} />, opened("/tasks"), toggle("/tasks"))}
+        {place("Tasks", <ListTodo size={21} />, opened("#tasks"), toggle("#tasks"))}
         {place("People", <Users size={21} />, sheet === "people", open("people"), Object.keys(people).length)}
         <span className="gap" />
         {me?.role === "admin" && place("Furnish", <Sofa size={21} />, editing, () => (editing ? Editor.stop() : (setSheet(null), setPicked(null), Editor.start())))}
@@ -269,14 +277,14 @@ function App() {
       </nav>
       <div className="floor">
         <Scene items={items} follow={editing ? null : (me?.walk ?? null)} onFloor={editing ? undefined : (at, over) => (setPicked(null), setSheet(null), walkTo(at, over))} onHover={editing ? undefined : (over) => void (document.body.style.cursor = seatUnder(over) ? "pointer" : "")}>
-          <World onPick={(id) => !editing && setPicked(id)} onTasks={() => show("/tasks")} target={target} />
+          <World onPick={(id) => !editing && setPicked(id)} onTasks={() => show("#tasks")} target={target} />
           <Editor.InScene />
         </Scene>
         <div className="labels" ref={(layer) => void (layer && (labels.current = layer))} />
         {!editing && <Tiles />}
-        {!editing && <Knocks openThread={openThread} />}
+        {!editing && <Knocks open={(id) => show(`#thread/${id}`)} except={side?.startsWith("#thread/") ? side.slice(8) : null} />}
         <div className="notices" role="status">{notices.map(({ key, text }) => <p key={key}>{text}</p>)}</div>
-        {picked && !editing && <Picked id={picked} close={() => setPicked(null)} openThread={openThread} chat={() => show("/activity")} />}
+        {picked && !editing && <Picked id={picked} close={() => setPicked(null)} show={show} />}
 
         {!editing && (
           <div className="bar">
@@ -306,7 +314,7 @@ function App() {
             <h2>In the office</h2>
             {Object.values(people).sort((a, b) => a.handle.localeCompare(b.handle)).map((one) => <button type="button" key={one.id} onClick={() => (setPicked(one.id), setSheet(null))}><Face of={one} /><span><b>{one.handle}{one.id === me?.id && " (you)"}</b><small>{one.note || STATUS[one.status].name}</small></span><i className={`dot ${one.status}`} /></button>)}
             {Object.keys(agents).length > 0 && <h2>Agents</h2>}
-            {Object.values(agents).map((one) => <button type="button" key={one.id} onClick={() => (setPicked(one.id), setSheet(null))}><Face of="robot" /><span><b>{one.name}</b><small>{one.task?.text ?? (one.doing === "asleep" ? "Not running" : "Free")}</small></span><i className={`dot ${one.doing}`} /></button>)}
+            {Object.values(agents).map((one) => <button type="button" key={one.id} onClick={() => (setPicked(one.id), setSheet(null))}><Face of="robot" /><span><b>{one.name}</b><small>{one.task?.text ?? (one.doing === "asleep" ? "Quiet" : "Free")}</small></span><i className={`dot ${one.doing}`} /></button>)}
           </div>
         )}
         {sheet === "look" && me && <Designer me={me} base={given.base} close={() => setSheet(null)} />}
@@ -323,7 +331,8 @@ function App() {
       {/* Kept open while it's out of sight: the office hears the board through it. */}
       <aside className="side" aria-hidden={side === null || editing}>
         <button type="button" className="close" aria-label="Close the panel" onClick={() => setSide(null)}><X size={16} /></button>
-        <iframe ref={frame} title="The board" src={first.current} />
+        {side?.startsWith("#") && <div className="talk"><Talk at={side} go={show} url={given.boardUrl} elsewhere={show} /></div>}
+        <iframe ref={frame} title="The board" src={first.current} className={side?.startsWith("#") ? "away" : ""} />
       </aside>
     </div>
   );
@@ -336,5 +345,5 @@ export function openOffice(from: Given): void {
   document.head.append(link);
   // The office's signs are drawn, once, in its own letters.
   void styled.then(() => document.fonts.load('800 20px "Inter Variable"').catch(() => {})).then(() => createRoot(document.getElementById("root")!).render(<App />));
-  enter(from), startCalls(), void watchAgents(from);
+  enter(from), startCalls(), void watchAgents(from), void startTalk(from);
 }

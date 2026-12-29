@@ -46,4 +46,6 @@ body:has(> #root > .welcome) { margin: 0; }
 html.in-panel { --bg: #fff; --bright: #17163b; --dim: #2f2e5c; --muted: #6b6a94; --faint: #8b8ab0; --hairline: #e3e3f3; --shade: #f3f4fd; --shade-hover: #ecebfe; --accent: #5d5cf5; --accent-transparent: #5d5cf533; --label: #fff; --mono: "Inter Variable", system-ui, sans-serif; color-scheme: light; }
 .in-panel body { font-weight: 450; letter-spacing: -.006em; }
 .in-panel :is(.composer-box, .send, .popup, .sidebar a, .avatar) { border-radius: 10px; }
-.in-panel .main > header, .in-panel .main header:first-child { padding-right: 48px; }
+/* Its thread covers the list there, so closing one goes back: an arrow, clear of the panel's own close. */
+.in-panel [title="Close (Esc)"] { order: -1; margin: 0 4px 0 -6px; } .in-panel [title="Close (Esc)"] svg { display: none; } .in-panel [title="Close (Esc)"]::before { content: "\2190"; font-size: 17px; }
+.in-panel :is(.main, .pane, .thread) > header, .in-panel .main header:first-child { padding-right: 48px; }

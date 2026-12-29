@@ -9,7 +9,7 @@ import { groundOf, seatsOf, type Ground, type Seat } from "./routes.ts";
 // What this page knows of the office, and the socket it knows it from.
 
 export type Member = { userId: string; email: string; handle: string; role: "admin" | "member" | "viewer" };
-export type Given = { member: Member; base: string; token: () => Promise<string | null>; call: (path: string, init?: RequestInit) => Promise<Response>; signOut: () => Promise<void> };
+export type Given = { member: Member; base: string; boardUrl: string; token: () => Promise<string | null>; call: (path: string, init?: RequestInit) => Promise<Response>; signOut: () => Promise<void> };
 export type Bubble = { text: string; until: number };
 
 type Office = {

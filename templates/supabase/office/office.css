@@ -86,6 +86,63 @@ canvas:focus-visible { outline: none; }
 .side { position: relative; flex: none; width: 0; overflow: hidden; background: #fff; } .side iframe { width: 420px; height: 100%; border: 0; visibility: hidden; }
 .with-side .side { width: 421px; border-left: 1px solid var(--line); } .with-side .side iframe { visibility: visible; } .side .close { top: 9px; right: 9px; }
 
+.side iframe.away { visibility: hidden !important; } .rail .place:first-of-type em { background: var(--alert); }
+
+/* The panel's own places: agents, what's said with them, and tasks */
+.talk { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; width: 420px; max-width: 100%; background: #fff; overflow-wrap: anywhere;
+  h3 { margin: 18px 10px 4px; color: var(--soft); font-size: 12.5px; font-weight: 600; } h3 em { margin-left: 6px; font-style: normal; opacity: .75; }
+  small { color: var(--soft); font-size: 12.5px; } time { flex: none; color: #8b8ab0; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  textarea, input, select { background: #fff; } textarea:focus, input:focus { outline: none; }
+  button:disabled { cursor: default; }
+}
+.talk-head { flex: none; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 48px 10px 18px; border-bottom: 1px solid var(--line);
+  > div { flex: 1; min-width: 0; } b { display: block; overflow: hidden; font-size: 16px; font-weight: 700; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+  small { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+  .back { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-left: -8px; border-radius: 8px; color: var(--soft); } .back:hover { background: var(--mist); color: var(--ink); } .back.away { margin: 0; }
+}
+.side:has(.talk) > .close { top: 16px; } .fresh { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--main); }
+.talk-body { flex: 1; min-height: 0; padding: 6px 8px 16px; overflow-y: auto; overscroll-behavior: contain; }
+.talk-foot { flex: none; padding: 10px 14px max(14px, env(safe-area-inset-bottom)); }
+.talk .hint { margin: 8px 4px 0; color: var(--soft); font-size: 12.5px; }
+
+.talk .row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px; border-radius: 11px; text-align: left;
+  &:hover { background: var(--mist); }
+  > span:not(.face, .who, .behind) { flex: 1; min-width: 0; } b { display: -webkit-box; overflow: hidden; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } b em { margin-left: 6px; color: var(--soft); font-size: 12.5px; font-style: normal; font-weight: 500; }
+  small { display: block; overflow: hidden; margin-top: 1px; text-overflow: ellipsis; white-space: nowrap; } small.alert { color: #c93d1c; font-weight: 600; } time { margin-top: 2px; }
+  .line { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .line small { margin: 0; }
+}
+.talk .who { position: relative; flex: none; } .talk .who .dot { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border: 2.5px solid #fff; }
+.behind { flex: none; display: block; } .behind .face { background: var(--behind); }
+.face.letter { display: grid; place-items: center; color: #4a49a8; font-weight: 700; text-transform: uppercase; }
+.pill { flex: none; padding: 1px 8px; border-radius: 20px; background: #ececf6; color: #4c4b78; font-size: 12px; font-weight: 600; line-height: 19px; } .pill.alert { background: #ffe6de; color: #b5330f; } .pill.sun { background: #fff0cc; color: #855800; } .pill.live { background: #d8f5e9; color: #0a6b49; }
+
+.story { padding: 14px 18px 20px; }
+.talk .said { display: flex; gap: 11px; margin-top: 18px; &:first-child { margin-top: 2px; } &.same { margin-top: 5px; }
+  > .space { flex: none; width: 32px; } > div { flex: 1; min-width: 0; } header { display: flex; align-items: baseline; gap: 7px; margin-bottom: 1px; }
+  &.asks .words, &.done > div > :not(header) { margin-top: 4px; } &.asks .words { padding: 10px 13px; border-radius: 4px 13px 13px; background: #fff0eb; font-weight: 550; } &.done .words { padding: 10px 13px; border-radius: 4px 13px 13px; background: #eaf9f2; }
+  .seen { display: flex; align-items: center; gap: 4px; margin-top: 3px; } &.done .seen { color: #0a6b49; font-weight: 600; } .files { margin: 4px 0 0; color: var(--soft); font-size: 12.5px; }
+}
+.talk .noted { margin: 14px 0 0 43px; color: var(--soft); font-size: 12.5px; } .noted time { margin-left: 7px; }
+.words { line-height: 1.5; > :first-child { margin-top: 0; } > :last-child { margin-bottom: 0; } p, ul, ol, pre, table, blockquote { margin: 7px 0; } p { white-space: pre-line; } ul, ol { padding-left: 20px; } h1, h2, h3, h4 { margin: 12px 0 4px; color: inherit; font-size: 14px; font-weight: 700; }
+  a { color: #4a49dd; text-underline-offset: 2px; } code { padding: 1px 5px; border-radius: 5px; background: #17163b12; font: 12.5px/1.5 ui-monospace, Menlo, monospace; } pre { padding: 11px 13px; border-radius: 10px; background: var(--ink); color: #eceaff; overflow-x: auto; } pre code { padding: 0; background: none; } blockquote { margin-left: 0; padding-left: 11px; border-left: 3px solid var(--line); color: var(--soft); } table { display: block; border-collapse: collapse; overflow-x: auto; } td, th { overflow-wrap: normal; padding: 4px 9px; border: 1px solid var(--line); text-align: left; }
+}
+
+.writer { border: 1px solid #cfcfe8; border-radius: 13px; &:focus-within { border-color: var(--main); box-shadow: 0 0 0 1px var(--main); }
+  textarea { display: block; width: 100%; padding: 11px 13px 4px; border: 0; background: none; line-height: 1.45; resize: none; } textarea::placeholder { color: #7b7aa2; }
+  footer { display: flex; align-items: center; gap: 4px; padding: 5px 6px 6px 8px; } .send { display: flex; align-items: center; gap: 6px; height: 32px; margin-left: auto; padding: 0 11px 0 13px; border-radius: 9px; background: var(--main); color: #fff; font-weight: 650; } .send:hover:enabled { background: #4a49dd; } .send:disabled { background: #ececf6; color: #8b8ab0; }
+}
+.talk .in { min-width: 0; color: var(--soft); font-size: 12.5px; select { max-width: 116px; padding: 4px 2px; border: 0; border-radius: 6px; color: var(--ink); font-weight: 600; cursor: pointer; text-overflow: ellipsis; } select:hover { background: var(--mist); } }
+.pick { display: flex; gap: 3px; width: max-content; max-width: 100%; margin-bottom: 9px; padding: 3px; border-radius: 10px; background: #ececf6; button { padding: 5px 13px; border-radius: 8px; color: #4c4b78; font-weight: 600; } [aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #17163b2b; } }
+.acts { display: flex; gap: 6px; margin-bottom: 9px; }
+:is(.acts button, .talk .wide, .arrival button) { padding: 7px 13px; border-radius: 9px; background: var(--mist); font-weight: 600; &:hover { background: var(--press); } &.main { background: var(--main); color: #fff; } &.main:hover { background: #4a49dd; } &:disabled { opacity: .5; } }
+.talk .wide { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 42px; }
+
+.blank { display: grid; justify-items: center; max-width: 300px; margin: 13vh auto 0; text-align: center; b { font-size: 16px; } .face { margin-bottom: 14px; border-radius: 22px; } p { margin: 6px 0 0; color: var(--soft); } }
+.steps { padding: 18px; h3 { margin: 0 0 8px; color: var(--ink); font-size: 14px; } > p { margin: 0 0 12px; color: #45447a; } label { display: grid; gap: 7px; margin: 12px 0 6px; font-weight: 600; } input { height: 40px; padding: 0 12px; border: 1px solid #cfcfe8; border-radius: 10px; font-weight: 450; } input:focus { border-color: var(--main); box-shadow: 0 0 0 1px var(--main); } .hint { margin: 0 0 20px; } }
+.code { position: relative; margin-bottom: 18px; pre { max-height: 190px; margin: 0; padding: 13px 14px; border-radius: 11px; background: var(--ink); color: #dddcff; font: 11.5px/1.55 ui-monospace, Menlo, monospace; overflow: auto; user-select: text; -webkit-user-select: text; } }
+.copy { position: absolute; top: 7px; right: 7px; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: #fff; font-size: 12.5px; font-weight: 650; box-shadow: 0 0 0 5px var(--ink); } .copy:hover { background: var(--press); }
+.arrival { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 13px; background: var(--mist); > div { flex: 1; } b, small { display: block; } .face { filter: grayscale(1); opacity: .6; } &.here { background: #eaf9f2; .face { filter: none; opacity: 1; } } }
+
 /* With the panel open there's less floor: what opens keeps clear of the call bar. */
 @media (max-width: 1500px) { .with-side :is(.yours, .designer) { bottom: 78px; max-height: calc(100% - 90px); } }
 @media (hover: hover) { .place:hover:not(.on) { background: var(--mist); color: var(--ink); } }
@@ -93,7 +150,7 @@ canvas:focus-visible { outline: none; }
   .office { flex-direction: column-reverse; }
   .rail { flex-direction: row; justify-content: space-around; width: 100%; padding: 5px 6px max(5px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); } .mark, .gap { display: none; } .place { width: 58px; } .portrait { margin: 0; } .portrait .face { width: 36px !important; height: 36px !important; }
   .bar { bottom: 10px; } .bar input { width: 150px; font-size: 16px; } .tool { width: 38px; }
-  .side { position: fixed; inset: 0; z-index: 50; width: 100% !important; visibility: hidden; } .side iframe { width: 100%; } .with-side .side { visibility: visible; }
-  .floor > .card:not(.emoji) { right: 10px; left: 10px; width: auto; } .picked { bottom: 66px; } .knocks { top: 10px; right: 10px; left: 10px; width: auto; } .tile { width: 112px; height: 80px; } .card input, .card textarea, .card select { font-size: 16px; }
+  .side { position: fixed; inset: 0; z-index: 50; width: 100% !important; visibility: hidden; } .side iframe, .talk { width: 100%; } .with-side .side { visibility: visible; }
+  .floor > .card:not(.emoji) { right: 10px; left: 10px; width: auto; } .picked { bottom: 66px; } .knocks { top: 10px; right: 10px; left: 10px; width: auto; } .tile { width: 112px; height: 80px; } .card input, .card textarea, .card select, .talk textarea, .talk input { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; } }
