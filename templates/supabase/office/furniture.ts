@@ -3,24 +3,25 @@ import { useMemo } from "react";
 import { Box3, BufferAttribute, BufferGeometry, Color, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CATALOG, MODELS } from "./catalog.ts";
+import { own, type Shape } from "./own.ts";
 import type { Item } from "./world.ts";
 
 // Kenney's models are flat colors, a material each. Here their colors go into the vertices, in one
-// warm palette, and the whole office becomes one mesh: one draw, however much is in it.
+// palette, and the whole office becomes one mesh: one draw, however much is in it.
 
 const PALETTE: Record<string, string> = {
-  wood: "#ecd7b6", woodDark: "#b08d70", metal: "#dfe2f3", metalLight: "#ffffff", metalMedium: "#5b5d7d", metalDark: "#2c2b52",
+  wood: "#dcbd92", woodDark: "#b08d70", metal: "#dfe3ea", metalLight: "#ffffff", metalMedium: "#4b4f59", metalDark: "#25272d",
   plant: "#3fae7c", glass: "#d5e6ff", fur: "#c08a5c", lamp: "#ffe49a", _defaultMat: "#ffffff",
-  carpetDarker: "#5d5cf5", carpetWhite: "#ffffff", carpetBlue: "#ffc545",
+  carpetDarker: "#1c74d9", carpetWhite: "#ffffff", carpetBlue: "#f2622e",
 };
 /** Where one model's wood or metal isn't like the others'. */
 const OWN: Record<string, string> = {
   "table/wood": "#d9b98f", "tableRound/wood": "#ffffff", "tableCoffee/wood": "#d9b98f", "bookcaseOpen/wood": "#ffffff", "cabinetTelevision/wood": "#ffffff", "cabinetTelevisionDoors/wood": "#ffffff",
-  "chairRounded/wood": "#ffb03a", "pottedPlant/wood": "#ffffff", "plantSmall1/wood": "#ffffff", "plantSmall3/wood": "#5d5cf5", "stoolBarSquare/wood": "#2c2b52", "sideTable/wood": "#ffffff", "kitchenCabinet/wood": "#ffffff", "kitchenCabinetDrawer/wood": "#ffffff", "kitchenSink/wood": "#ffffff",
-  "kitchenCabinet/woodDark": "#ecd7b6", "kitchenCabinetDrawer/woodDark": "#ecd7b6", "kitchenSink/woodDark": "#ecd7b6", "kitchenCoffeeMachine/metalMedium": "#ff7a59", "loungeSofaLong/wood": "#2c2b52", "loungeChair/wood": "#2c2b52", "pottedPlant/woodDark": "#6a5a63", "desk/metal": "#ffffff",
+  "chairRounded/wood": "#d5303a", "pottedPlant/wood": "#ffffff", "plantSmall1/wood": "#ffffff", "plantSmall2/wood": "#d98a54", "plantSmall3/wood": "#d98a54", "stoolBarSquare/wood": "#25272d", "sideTable/wood": "#ffffff", "kitchenCabinet/wood": "#ffffff", "kitchenCabinetDrawer/wood": "#ffffff", "kitchenSink/wood": "#ffffff",
+  "kitchenCabinet/woodDark": "#dcbd92", "kitchenCabinetDrawer/woodDark": "#dcbd92", "kitchenSink/woodDark": "#dcbd92", "kitchenCoffeeMachine/metalMedium": "#ff7a59", "loungeSofa/wood": "#25272d", "loungeChair/wood": "#25272d", "pottedPlant/woodDark": "#6a5a63",
 };
 /** Models drawn larger than the kit's own scale. */
-const LARGER: Record<string, number> = { pottedPlant: 1.55, plantSmall1: 1.5, plantSmall3: 1.9, lampRoundFloor: 1.15, loungeSofaLong: 1.32, loungeChair: 1.32 };
+const LARGER: Record<string, number> = { pottedPlant: 1.55, plantSmall1: 1.3, plantSmall2: 1.7, plantSmall3: 1.7, lampRoundFloor: 1.15, loungeSofa: 1.32, loungeChair: 1.32 };
 /**
  * Seats made for these people, who are mostly head and hold their arms out: a back that ends below the
  * head, and nothing at the sides. `seat` is how high it is in the kit, `low` and `back` how much of
@@ -28,7 +29,7 @@ const LARGER: Record<string, number> = { pottedPlant: 1.55, plantSmall1: 1.5, pl
  */
 const SEATS: Record<string, { seat: number; low?: number; back?: number; armless?: boolean }> = {
   chairDesk: { seat: 0.35, back: 0.46, armless: true }, chairCushion: { seat: 0.36, back: 0.78 }, chairRounded: { seat: 0.33, back: 0.78 }, stoolBarSquare: { seat: 0.61, low: 0.58 },
-  loungeSofaLong: { seat: 0.46, low: 0.76, back: 0.7 }, loungeChair: { seat: 0.46, low: 0.76, back: 0.7 },
+  loungeSofa: { seat: 0.46, low: 0.76, back: 0.7 }, loungeChair: { seat: 0.46, low: 0.76, back: 0.7 },
 };
 function reseat(geometry: BufferGeometry, { seat, low = 1, back = 1, armless }: (typeof SEATS)[string]): BufferGeometry {
   const at = geometry.getAttribute("position");
@@ -42,22 +43,20 @@ function reseat(geometry: BufferGeometry, { seat, low = 1, back = 1, armless }: 
   return geometry.setIndex(kept).toNonIndexed();
 }
 /** Screens and lamps light themselves. */
-const GLOW: Record<string, string> = { "computerScreen/metal": "#9fb4ff", "laptop/metal": "#b9ffe2", "televisionModern/metal": "#7f7eff", "lampRoundFloor/lamp": "#ffdf94" };
+const GLOW: Record<string, string> = { "computerScreen/metal": "#a9c8ff", "laptop/metal": "#c9f5c0", "televisionModern/metal": "#2d6fe0", "lampRoundFloor/lamp": "#ffdf94" };
 
 /** Kenney's units to the office's: a desk comes up to the middle of a person. */
 const SCALE = 1.5;
 const url = (model: string) => `${document.querySelector<HTMLMetaElement>('meta[name="inspect-base"]')?.content ?? ""}/models/furniture/${model}.glb`;
 const URLS = MODELS.map(url);
 
-type Piece = { geometry: BufferGeometry; glow: boolean };
-
 /** A model as plain geometry with its colors in it, standing on the floor with its middle at 0. `null` is the piece's own cloth. */
-function pieces(model: string, scene: Object3D): { geometry: BufferGeometry; color: string | null; glow: boolean }[] {
+function pieces(model: string, scene: Object3D): Shape[] {
   scene.updateMatrixWorld(true);
   const box = new Box3().setFromObject(scene);
   const scale = SCALE * (LARGER[model] ?? 1);
   const settle = new Matrix4().makeScale(scale, scale, scale).multiply(new Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2));
-  const found: { geometry: BufferGeometry; color: string | null; glow: boolean }[] = [];
+  const found: Shape[] = [];
   scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     const material = (object.material as MeshStandardMaterial).name.replace(/\.\d+$/, "");
@@ -92,13 +91,13 @@ export function useFurniture(items: Item[]): Furniture {
   const loaded = useGLTF(URLS, false, false);
   const models = useMemo(() => new Map(MODELS.map((model, i) => [model, pieces(model, loaded[i]!.scene)])), [loaded]);
   return useMemo(() => {
-    const all: Piece[] = items.flatMap((item) => {
+    const all: Omit<Shape, "color">[] = items.flatMap((item) => {
       const kind = CATALOG[item.kind];
       if (!kind) return [];
       const at = turned(item.x, 0, item.z, (item.r * Math.PI) / 2);
       return kind.parts.flatMap(([model, x, y, z, degrees = 0]) => {
         const place = at.clone().multiply(turned(x, y, z, (degrees * Math.PI) / 180));
-        return models.get(model)!.map(({ geometry, color, glow }) => ({ geometry: paint(geometry.clone().applyMatrix4(place), color ?? kind.cloth ?? "#8a90ee"), glow }));
+        return (models.get(model) ?? own(model)).map(({ geometry, color, glow }) => ({ geometry: paint(geometry.clone().applyMatrix4(place), color ?? kind.cloth ?? "#8a90ee"), glow }));
       });
     });
     const merged = (glow: boolean) => {

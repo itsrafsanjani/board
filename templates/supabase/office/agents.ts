@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { now } from "./clock.ts";
 import { notice, office, say, useOffice, whereIs, type Given } from "./office.ts";
 import { standBy, standNear, wayTo } from "./routes.ts";
-import type { Point, Walk } from "./world.ts";
+import { SPOTS, type Point, type Walk } from "./world.ts";
 
 // The agents in the office. Nothing tells the office about them but the board: each one is a profile
 // that did something there, and where its character goes follows from what it did last. Every page
@@ -34,8 +34,6 @@ const HOUR = 3_600_000;
 /** An agent that did nothing for this long isn't running, as far as anyone can tell. */
 const NAP = HOUR / 2;
 const GONE = 12 * HOUR;
-/** Somewhere to be with nothing to do. */
-const SPOTS: Point[] = [[22.6, 14.4], [25.6, 14.3], [22.2, 5.6], [24.8, 5.7], [19.4, 7.4], [19.4, 10.4], [19.3, 13.4], [19.4, 16.4]];
 
 export const personOf = (principal: string) => principal.replace(/^supabase:user:/, "");
 const order = (id: string) => Object.keys(known().agents).sort().indexOf(id);

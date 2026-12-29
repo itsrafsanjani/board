@@ -13,7 +13,7 @@ import { Scene } from "./Scene.tsx";
 import { labels } from "./labels.ts";
 import { knock, ping } from "./sounds.ts";
 import { World } from "./World.tsx";
-import { isTaken, placeOf, roomAt, together, ZONES, type Point } from "./world.ts";
+import { isOpen, isTaken, placeOf, roomAt, together, ZONES, type Point } from "./world.ts";
 import { now } from "./clock.ts";
 
 const STATUS: Record<Status, { name: string; says: string }> = {
@@ -40,6 +40,8 @@ export function walkTo(to: Point, over: Point[] = [to]): void {
   const me = people[you];
   if (!me) return;
   const seat = seatUnder(over);
+  // The sky, or a room nobody goes in.
+  if (!seat && !isOpen(to)) return;
   const way = wayTo(ground, whereIs(me.walk), seat?.at ?? to, seat);
   if (way) go(way);
 }

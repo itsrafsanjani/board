@@ -71,9 +71,9 @@ export function Scene({ items, follow, onFloor, onHover, children, fine = true }
       <Heaven />
       <OrthographicCamera makeDefault zoom={Math.max(26, Math.min(innerWidth / 34, 52))} near={0.1} far={160} position={[SIDE, UP, SIDE]} />
       <View follow={follow} />
-      <hemisphereLight args={["#f4f7ff", "#c4bfe8", 1.95]} />
+      <hemisphereLight args={["#fbfaff", "#c9c6d6", 1.9]} />
       <directionalLight position={[FLOOR.w / 2 + 12, 24, FLOOR.d / 2 + 5]} color="#fff1d8" intensity={2.15} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
-        <orthographicCamera attach="shadow-camera" args={[-22, 22, 20, -20, 1, 70]} />
+        <orthographicCamera attach="shadow-camera" args={[-25, 25, 23, -23, 1, 80]} />
       </directionalLight>
       <directionalLight position={[-8, 12, 26]} color="#c9d4ff" intensity={0.55} />
       <Suspense fallback={null}>
@@ -85,7 +85,7 @@ export function Scene({ items, follow, onFloor, onHover, children, fine = true }
       <mesh position={[FLOOR.w / 2, 0.02, FLOOR.d / 2]} rotation-x={-Math.PI / 2} visible={false} onClick={onFloor && ((event) => event.delta < 6 && onFloor([event.point.x, event.point.z], passes(event)))} onPointerMove={onHover && ((event) => onHover(passes(event)))}>
         <planeGeometry args={[FLOOR.w, FLOOR.d]} />
       </mesh>
-      {fine && <EffectComposer multisampling={0}><N8AO aoRadius={0.7} intensity={2} distanceFalloff={0.6} color="#211d5e" halfRes /><SMAA /></EffectComposer>}
+      {fine && <EffectComposer multisampling={0}><N8AO aoRadius={0.7} intensity={2} distanceFalloff={0.6} color="#1f2430" halfRes /><SMAA /></EffectComposer>}
     </Canvas>
   );
 }

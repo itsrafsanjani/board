@@ -54,7 +54,7 @@ function Bar() {
   const item = draft.find(({ id }) => id === chosen);
   const add = (kind: string) => {
     const id = `${kind}-${crypto.randomUUID().slice(0, 8)}`;
-    set({ draft: [...draft, { id, kind, x: 18.4, z: 6.2, r: 0 }], chosen: id });
+    set({ draft: [...draft, { id, kind, x: 24.4, z: 10, r: 0 }], chosen: id });
   };
   return (
     <div className="card editor">

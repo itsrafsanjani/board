@@ -104,7 +104,7 @@ function TaskWall({ onOpen }: { onOpen: () => void }) {
     texture.needsUpdate = true;
   }, [tasks, names, texture]);
   return (
-    <group position={[18.2, 1.42, 0.06]} onClick={(event) => (event.stopPropagation(), event.delta < 6 && onOpen())}>
+    <group position={[18.05, 1.42, 0.06]} onClick={(event) => (event.stopPropagation(), event.delta < 6 && onOpen())}>
       <mesh castShadow><boxGeometry args={[5.5, 2.12, 0.1]} /><meshStandardMaterial color="#ffffff" roughness={0.6} /></mesh>
       <mesh position-z={0.056}><planeGeometry args={[5.34, 2.034]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>
     </group>

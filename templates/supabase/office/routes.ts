@@ -1,6 +1,6 @@
 import PF from "pathfinding";
 import { CATALOG } from "./catalog.ts";
-import { beside, FLOOR, GLASS, roomAt, type Item, type Point, type Walk } from "./world.ts";
+import { beside, FLOOR, GLASS, isOpen, roomAt, WALLS, type Item, type Point, type Walk } from "./world.ts";
 
 // Ways through the office: a grid of what's in the way, and PathFinding.js to find a path over it.
 
@@ -15,17 +15,25 @@ const [WIDE, DEEP] = [Math.round(FLOOR.w / CELL), Math.round(FLOOR.d / CELL)];
 export type Seat = { at: Point; facing: number; item: Item };
 /** Every place to sit, and the way it faces. */
 export const seatsOf = (items: Item[]): Seat[] =>
-  items.flatMap((item) => (CATALOG[item.kind]?.seats ?? []).map(([x, z, degrees]) => ({ at: beside(item, [x, z]), facing: (degrees * Math.PI) / 180 + (item.r * Math.PI) / 2, item })));
+  items.flatMap((item) => (CATALOG[item.kind]?.seats ?? []).map(([x, z, degrees]) => ({ at: beside(item, [x, z]), facing: (degrees * Math.PI) / 180 + (item.r * Math.PI) / 2, item }))).filter(({ at }) => isOpen(at));
 
 export type Ground = boolean[][];
 export function groundOf(items: Item[]): Ground {
-  const blocked: Ground = Array.from({ length: DEEP }, () => Array<boolean>(WIDE).fill(false));
+  // Off the floor, and a step from its edge.
+  const blocked: Ground = Array.from({ length: DEEP }, (_, row) => Array.from({ length: WIDE }, (_, column) => !isOpen([(column + 0.5) * CELL, (row + 0.5) * CELL])));
   const block = (left: number, top: number, right: number, bottom: number) => {
     for (let row = Math.max(0, Math.floor(top / CELL)); row <= Math.min(DEEP - 1, Math.ceil(bottom / CELL) - 1); row++)
       for (let column = Math.max(0, Math.floor(left / CELL)); column <= Math.min(WIDE - 1, Math.ceil(right / CELL) - 1); column++) blocked[row]![column] = true;
   };
   block(0, 0, FLOOR.w, 0.2), block(0, 0, 0.2, FLOOR.d), block(FLOOR.w - 0.2, 0, FLOOR.w, FLOOR.d), block(0, FLOOR.d - 0.2, FLOOR.w, FLOOR.d);
-  for (const [x1, z1, x2, z2] of GLASS) block(x1 - ELBOW, z1 - ELBOW, x2 + ELBOW, z2 + ELBOW);
+  // Along each wall, a little at a time: some of the glass is at an angle.
+  for (const [x1, z1, x2, z2] of [...GLASS, ...WALLS]) {
+    const steps = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.1);
+    for (let i = 0; i <= steps; i++) {
+      const [x, z] = [x1 + ((x2 - x1) * i) / steps, z1 + ((z2 - z1) * i) / steps];
+      block(x - ELBOW, z - ELBOW, x + ELBOW, z + ELBOW);
+    }
+  }
   for (const { kind, x, z, r } of items) {
     const found = CATALOG[kind];
     if (!found || found.flat) continue;
@@ -79,6 +87,9 @@ export function wayTo(ground: Ground, from: Point, to: Point, seat?: Seat): Pick
 
 /** As far as a held key goes before something's in the way, sliding along it. */
 export function straight(ground: Ground, from: Point, [dx, dz]: Point): Point[] {
+  // Out of the chair first: a seat is in the way of everyone but whoever's in it.
+  const up = isFree(ground, from) ? null : standNear(ground, from);
+  if (up) return [from, up];
   const walk = (x: number, z: number, most: number): Point => {
     let at = from;
     for (let far = 0.1; far <= most; far += 0.1) {

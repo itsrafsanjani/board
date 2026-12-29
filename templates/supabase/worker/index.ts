@@ -2,7 +2,7 @@
 // Durable Object that knows who's in, where they're walking, and how the office is furnished.
 import { type Connection, routePartykitRequest, Server } from "partyserver";
 import { CLOSED, STATUSES, type Look, type Someone, type ToPage, type ToServer } from "../office/protocol.ts";
-import { FLOOR, placeOf, together, type Item, type Point, type Walk } from "../office/world.ts";
+import { DOOR, FLOOR, isOpen, PLAN, placeOf, together, type Item, type Point, type Walk } from "../office/world.ts";
 
 type Env = { Office: DurableObjectNamespace<Office>; SUPABASE_URL: string };
 /** Kept with each socket, so it outlives the object's sleep: who it is, and when the board last said so. */
@@ -15,8 +15,6 @@ const MINUTE = 60_000;
 /** A page says hello every 4 minutes. One that hasn't for this long may have lost its membership, and is let go. */
 const TRUST = 9 * MINUTE;
 const LARGEST = 96 * 1024;
-/** Where people come in: a stretch of open floor, so two don't land on each other. */
-const DOOR: Point = [15.4, 4.4];
 
 const isText = (value: unknown, most: number): value is string => typeof value === "string" && value.length <= most;
 const isPoint = (value: unknown): value is Point =>
@@ -122,7 +120,7 @@ export class Office extends Server<Env> {
         const items = itemsOf(message.items);
         const member = await this.#member(message.token).catch(() => null);
         if (!items || member?.id !== seat.id || member.role !== "admin") return socket.send(JSON.stringify({ type: "refused", what: items ? "Only an admin can change the office." : "That layout can't be saved." } satisfies ToPage));
-        await this.ctx.storage.put("items", items);
+        await this.ctx.storage.put(`items:${PLAN}`, items);
         return this.#tell({ type: "items", items, by: seat.handle });
       }
     }
@@ -153,14 +151,15 @@ export class Office extends Server<Env> {
         other.socket.setState(null);
         other.socket.close(CLOSED.elsewhere, "opened somewhere else");
       }
-    const [look, items, kept] = await Promise.all([this.ctx.storage.get<Look>(`look:${member.id}`), this.ctx.storage.get<Item[]>("items"), this.ctx.storage.get<Left>(`left:${member.id}`)]);
+    const [look, items, kept] = await Promise.all([this.ctx.storage.get<Look>(`look:${member.id}`), this.ctx.storage.get<Item[]>(`items:${PLAN}`), this.ctx.storage.get<Left>(`left:${PLAN}:${member.id}`)]);
     left ??= kept;
     const seat: Seat = {
       ...member,
       look: look ?? { model: "", colors: {} },
       status: left?.status ?? "available",
       note: left?.note ?? "",
-      walk: left?.walk ?? { path: [[near(DOOR[0] + Math.random() * 4.6), near(DOOR[1] + Math.random() * 1.6)]], at: Date.now() },
+      // Where they left from may be from an older plan, with nothing under it now.
+      walk: left && isOpen(left.walk.path.at(-1)!) ? left.walk : { path: [[near(DOOR[0] + Math.random() * DOOR[2]), near(DOOR[1] + Math.random() * DOOR[3])]], at: Date.now() },
       checked: Date.now(),
     };
     socket.setState(seat);
@@ -176,7 +175,7 @@ export class Office extends Server<Env> {
     const { status, note, walk } = seat;
     const at = placeOf(walk, Date.now());
     const sat = !at.moving && walk.sit !== undefined;
-    await this.ctx.storage.put(`left:${seat.id}`, { status, note, walk: { path: [at.at], at: Date.now(), ...(sat ? { sit: walk.sit! } : {}) } } satisfies Left);
+    await this.ctx.storage.put(`left:${PLAN}:${seat.id}`, { status, note, walk: { path: [at.at], at: Date.now(), ...(sat ? { sit: walk.sit! } : {}) } } satisfies Left);
   }
 
   onError(socket: Connection<Seat>): Promise<void> {
