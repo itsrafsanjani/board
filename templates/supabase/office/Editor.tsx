@@ -35,7 +35,7 @@ function InScene() {
           <mesh key={item.id} position={[item.x, kind.flat ? 0.04 : 0.4, item.z]} rotation-y={(item.r * Math.PI) / 2} visible={on}
             onPointerDown={(event) => (event.stopPropagation(), set({ chosen: item.id, held: { id: item.id, dx: item.x - event.point.x, dz: item.z - event.point.z } }))}>
             <boxGeometry args={[w + 0.12, kind.flat ? 0.06 : 0.86, d + 0.12]} />
-            <meshBasicMaterial color="#e0703f" transparent opacity={0.25} depthWrite={false} />
+            <meshBasicMaterial color="#5d5cf5" transparent opacity={0.25} depthWrite={false} />
           </mesh>
         );
       })}
@@ -58,7 +58,7 @@ function Bar() {
   };
   return (
     <div className="card editor">
-      <h2>Edit the office</h2>
+      <h2>Furnish the office</h2>
       {item ? (
         <div className="piece">
           <b>{CATALOG[item.kind]?.name}</b>
