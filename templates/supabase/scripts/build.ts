@@ -51,10 +51,12 @@ async function web() {
   const sign = words(process.env.OFFICE_SIGN) || name;
   if (!/^(\/[\w.~-]+)*$/.test(base)) throw new Error("BASE_PATH is a path, like /board");
 
+  // The CLI an agent installs is the board's own version.
+  const { version } = createRequire(import.meta.url)("@vercel/board/package.json") as { version: string };
   const dist = join(root, "dist");
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(join(dist, "account"), { recursive: true });
-  await build({ absWorkingDir: root, entryPoints: { page: "web/page.ts", styles: "web/page.css", office: "office/office.css" }, outdir: "dist", bundle: true, splitting: true, format: "esm", target: "es2022", minify: true, jsx: "automatic", loader: { ".webp": "file", ".woff2": "file", ".woff": "empty" }, assetNames: "fonts/[name]", chunkNames: "chunks/[hash]", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "warning" });
+  await build({ absWorkingDir: root, entryPoints: { page: "web/page.ts", styles: "web/page.css", office: "office/office.css" }, outdir: "dist", bundle: true, splitting: true, format: "esm", target: "es2022", minify: true, jsx: "automatic", loader: { ".webp": "file", ".woff2": "file", ".woff": "empty" }, assetNames: "fonts/[name]", chunkNames: "chunks/[hash]", define: { "process.env.NODE_ENV": '"production"', "process.env.BOARD_VERSION": JSON.stringify(version) }, logLevel: "warning" });
   cpSync(join(root, "office", "models"), join(dist, "models"), { recursive: true });
   const board = dirname(createRequire(import.meta.url).resolve("@vercel/board/package.json"));
   cpSync(join(board, "dist", "inspect", "app.js"), join(dist, "app.js"));
