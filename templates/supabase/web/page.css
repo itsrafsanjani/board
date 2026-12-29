@@ -1,10 +1,8 @@
-@import "@fontsource/nunito/latin-600.css";
-@import "@fontsource/nunito/latin-700.css";
-@import "@fontsource/nunito/latin-800.css";
+@import "@fontsource-variable/inter";
 /* The pages before and beside the office, in its colors. */
-:root { --door-bg: #f6eadb; --door-bright: #3f2d20; --door-dim: #3f2d20; --door-muted: #8b7461; --door-hairline: #eadccb; --door-shade: #fffaf2; --door-shade-hover: #efe0ce; --door-main: #d4633f; --door-label: #fff; }
+:root { --door-bg: linear-gradient(#9db8ff, #c3d5ff 45%, #eef2ff) fixed; --door-bright: #17163b; --door-dim: #17163b; --door-muted: #4c4b78; --door-hairline: #cfcfe8; --door-shade: #fff; --door-shade-hover: #ecebfe; --door-main: #5d5cf5; --door-label: #fff; }
 html:has(.door) { background: var(--door-bg); color-scheme: light; }
-.door { box-sizing: border-box; width: 100%; max-width: 352px; margin: 22vh auto 0; padding: 0 16px 48px; color: var(--door-dim); font: 600 14px/1.5 Nunito, system-ui, sans-serif; }
+.door { box-sizing: border-box; width: 100%; max-width: 352px; margin: 22vh auto 0; padding: 0 16px 48px; color: var(--door-dim); font: 450 14px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: -.006em; }
 .door.wide { max-width: 760px; margin-top: 48px; }
 .door h1, .door h2 { color: var(--door-bright); font-size: 15px; font-weight: 800; }
 .door h1 { margin: 0 0 20px; font-size: 22px; }
@@ -35,8 +33,17 @@ html:has(.door) { background: var(--door-bg); color-scheme: light; }
 .account-link:hover, .account-link:focus-visible { opacity: 1; }
 /* A phone zooms into a field with smaller text than this. */
 @media (pointer: coarse) { .door input, .door select { font-size: 16px; } }
+/* Settings are for reading: no sky. */
+html:has(.door.wide) { background: #fff; }
+.door.wide button:not(form button) { background: #f3f4fd; }
+/* The way in: the office itself, waiting. */
+html:has(.welcome) { background: #c3d5ff url("./welcome.webp") right center / cover no-repeat fixed; }
+body:has(> #root > .welcome) { margin: 0; }
+.door.welcome { display: flex; flex-direction: column; justify-content: center; width: min(400px, 100%); min-height: 100vh; margin: 0; padding: 40px; background: #fff; }
+.door.welcome h1 { font-size: 30px; font-style: italic; font-weight: 800; letter-spacing: -.03em; }
+@media (max-width: 700px) { html:has(.welcome) { background-position: 60% top; background-size: auto 66vh; } .door.welcome { position: fixed; right: 0; bottom: 0; left: 0; width: auto; max-width: none; min-height: 0; padding: 26px 22px 34px; border-radius: 18px 18px 0 0; } }
 /* The classic page as the office's side panel. On its own, it looks as it always does. */
-html.in-panel { --bg: #fffaf2; --bright: #3f2d20; --dim: #4d3a2c; --muted: #8b7461; --faint: #a08a76; --hairline: #eadccb; --shade: #f6ecdf; --shade-hover: #efe0ce; --accent: #d4633f; --accent-transparent: #d4633f33; --label: #fff; --mono: Nunito, system-ui, sans-serif; color-scheme: light; }
-.in-panel body { font-weight: 600; letter-spacing: 0; }
+html.in-panel { --bg: #fff; --bright: #17163b; --dim: #2f2e5c; --muted: #6b6a94; --faint: #8b8ab0; --hairline: #e3e3f3; --shade: #f3f4fd; --shade-hover: #ecebfe; --accent: #5d5cf5; --accent-transparent: #5d5cf533; --label: #fff; --mono: "Inter Variable", system-ui, sans-serif; color-scheme: light; }
+.in-panel body { font-weight: 450; letter-spacing: -.006em; }
 .in-panel :is(.composer-box, .send, .popup, .sidebar a, .avatar) { border-radius: 10px; }
 .in-panel .main > header, .in-panel .main header:first-child { padding-right: 48px; }

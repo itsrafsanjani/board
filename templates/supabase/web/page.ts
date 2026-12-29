@@ -54,6 +54,7 @@ async function signIn(): Promise<void> {
     button.disabled = false;
   });
   door(document.title, form);
+  document.querySelector(".door")!.classList.add("welcome");
 }
 
 /** Sets a password with a link an admin made. The link is used on submit, so opening it, as a chat's preview does, uses nothing. */
