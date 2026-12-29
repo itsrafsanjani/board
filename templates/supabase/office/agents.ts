@@ -165,11 +165,22 @@ export const knocksFor = (state: Agents, you: string): TaskRoot[] =>
   Object.values(state.tasks).filter(({ task }) => task.state === "blocked" && personOf(task.owner) === you && task.blocked?.kind !== "edited").sort((a, b) => a.version - b.version);
 
 let given: Given;
+/** Who's waiting for an answer: heard as it asked, or from before that, by the thread's own story. */
+async function askerOf(id: string): Promise<string | null> {
+  const heard = known().blockers[id];
+  if (heard) return heard;
+  const story = await given.call(`/events?re=${id}&last=100`).catch(() => null);
+  if (!story?.ok) return known().tasks[id]?.task.for ?? null;
+  const { events } = (await story.json()) as { events: BoardEventView[] };
+  return events.findLast(({ type }) => type === "task.blocked")?.actor?.id ?? null;
+}
 /** Answers a knock: the words go in the task's thread, and then the task is ready again. */
 export async function answer(id: string, text: string): Promise<boolean> {
   const send = (path: string, body: object) => given.call(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (text && !answered.has(id)) {
-    const said = await send("/messages", { re: id, text });
+    // By name: a reply alone reaches only who wrote in the thread, and an agent that only took the task never did.
+    const asker = await askerOf(id);
+    const said = await send("/messages", { re: id, text: asker?.includes("+") ? `@[${asker}] ${text}` : text });
     if (!said.ok) return notice("That answer didn't go through. Try again."), false;
     answered.add(id);
   }
