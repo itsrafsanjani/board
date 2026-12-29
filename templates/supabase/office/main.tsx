@@ -7,12 +7,12 @@ import { Editor, useEditor } from "./Editor.tsx";
 import { Designer } from "./Designer.tsx";
 import { emote, enter, go, modelOf, notice, office, onOffice, setStatus, tell, useOffice, whereIs, type Given } from "./office.ts";
 import { STATUSES, type Status } from "./protocol.ts";
-import { standBy, straight, wayTo } from "./routes.ts";
+import { standBy, straight, wayTo, type Seat } from "./routes.ts";
 import { Scene } from "./Scene.tsx";
 import { labels } from "./labels.ts";
 import { knock, ping } from "./sounds.ts";
 import { World } from "./World.tsx";
-import { placeOf, roomAt, together, ZONES, type Point } from "./world.ts";
+import { isTaken, placeOf, roomAt, together, ZONES, type Point } from "./world.ts";
 import { now } from "./clock.ts";
 
 const STATUS: Record<Status, { name: string; says: string }> = {
@@ -22,13 +22,23 @@ const STATUS: Record<Status, { name: string; says: string }> = {
 };
 const EMOJI = ["👋", "👍", "❤️", "😂", "🎉", "👏", "🤔", "☕"];
 
-/** Walks to a point, or into a seat that's there and free. */
-export function walkTo(to: Point): void {
-  const { people, you, ground, seats } = office();
+/** The free seat a click goes through, if there is one. The benches are the agents'. */
+function seatUnder(over: Point[]): Seat | undefined {
+  const { people, you, seats } = office();
+  const others = Object.values(people).filter(({ id }) => id !== you).map(({ walk }) => walk);
+  return seats
+    .filter(({ item }) => item.kind !== "bench")
+    .map((seat) => ({ seat, far: Math.min(...over.map(([x, z]) => Math.hypot(seat.at[0] - x, seat.at[1] - z))) }))
+    .filter(({ seat, far }) => far < 0.4 && !isTaken(seat.at, others))
+    .sort((a, b) => a.far - b.far)[0]?.seat;
+}
+
+/** Walks to a point, or into the seat that was clicked. */
+export function walkTo(to: Point, over: Point[] = [to]): void {
+  const { people, you, ground } = office();
   const me = people[you];
   if (!me) return;
-  const taken = (at: Point) => Object.values(people).some((one) => one.id !== you && one.walk.sit !== undefined && one.walk.path.at(-1)![0] === at[0] && one.walk.path.at(-1)![1] === at[1]);
-  const seat = seats.filter(({ item }) => item.kind !== "bench").map((one) => ({ one, far: Math.hypot(one.at[0] - to[0], one.at[1] - to[1]) })).filter(({ one, far }) => far < 0.5 && !taken(one.at)).sort((a, b) => a.far - b.far)[0]?.one;
+  const seat = seatUnder(over);
   const way = wayTo(ground, whereIs(me.walk), seat?.at ?? to, seat);
   if (way) go(way);
 }
@@ -238,7 +248,7 @@ function App() {
   return (
     <div className={`office${side !== null && !editing ? " with-side" : ""}`}>
       <div className="floor">
-        <Scene items={items} follow={editing ? null : (me?.walk ?? null)} onFloor={editing ? undefined : (at) => (setPicked(null), setSheet(null), walkTo(at))}>
+        <Scene items={items} follow={editing ? null : (me?.walk ?? null)} onFloor={editing ? undefined : (at, over) => (setPicked(null), setSheet(null), walkTo(at, over))} onHover={editing ? undefined : (over) => void (document.body.style.cursor = seatUnder(over) ? "pointer" : "")}>
           <World onPick={(id) => !editing && setPicked(id)} onTasks={() => show("/tasks")} target={target} />
           <Editor.InScene />
         </Scene>

@@ -9,7 +9,7 @@ import { after, before, test } from "node:test";
 import { CLOSED, type ToPage, type ToServer } from "../office/protocol.ts";
 import { CATALOG } from "../office/catalog.ts";
 import { groundOf, seatsOf, wayTo } from "../office/routes.ts";
-import { firstLayout, placeOf, roomAt, together } from "../office/world.ts";
+import { firstLayout, isTaken, placeOf, roomAt, together } from "../office/world.ts";
 
 const PORT = 8791;
 const members: Record<string, { member: { userId: string; email: string; handle: string; role: string }; by: string }> = {
@@ -196,4 +196,12 @@ test("a way through the office goes round what's in it, by the door, and into a 
   assert.ok(door);
   // And everyone's own desk can be got to.
   for (const one of seats) assert.ok(wayTo(ground, [18, 11.8], one.at, one), `no way to ${one.item.id}`);
+});
+
+test("a seat somebody's in is taken, as the server rounds where they are", () => {
+  for (const { at, facing } of seatsOf(firstLayout())) {
+    const rounded = at.map((n) => Math.round(n * 100) / 100) as [number, number];
+    assert.ok(isTaken(at, [{ path: [[18, 12], rounded], at: 0, sit: facing }]));
+    assert.ok(!isTaken(at, [{ path: [rounded], at: 0 }]));
+  }
 });

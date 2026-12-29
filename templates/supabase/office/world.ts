@@ -28,6 +28,10 @@ export const GLASS: [x1: number, z1: number, x2: number, z2: number][] = [
   [12, 3, 12.7, 3], [14.1, 3, 15, 3],
 ];
 
+/** Whether someone is in a seat: walks are rounded on their way through the server, so near is the same. */
+export const isTaken = (seat: Point, walks: Walk[]): boolean =>
+  walks.some(({ path, sit }) => sit !== undefined && Math.hypot(path.at(-1)![0] - seat[0], path.at(-1)![1] - seat[1]) < 0.1);
+
 /** The room a point is in, or null out on the floor. */
 export const roomAt = ([x, z]: Point): string | null =>
   ZONES.find(({ room, at: [left, top, w, d] }) => room && x > left && x < left + w && z > top && z < top + d)?.id ?? null;

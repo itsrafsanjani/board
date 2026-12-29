@@ -1,5 +1,5 @@
 import { CameraControls, OrthographicCamera } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
@@ -52,7 +52,14 @@ function View({ follow }: { follow: Walk | null }) {
   return <CameraControls makeDefault enabled={!still} minPolarAngle={TILT} maxPolarAngle={TILT} minAzimuthAngle={Math.PI / 4} maxAzimuthAngle={Math.PI / 4} minZoom={16} maxZoom={110} smoothTime={0.28} mouseButtons={{ left: 4, right: 4, middle: 32, wheel: 32 }} touches={{ one: 128, two: 65536, three: 0 }} />;
 }
 
-export function Scene({ items, follow, onFloor, children, fine = true }: { items: Item[]; follow: Walk | null; onFloor?: ((at: Point) => void) | undefined; children?: ReactNode; fine?: boolean }) {
+/** Where a click passes over the floor on its way down, from the top of a chair's back to its feet: the view is at a slant, so what's under the pointer isn't where it lands. */
+const passes = ({ ray: { origin, direction } }: ThreeEvent<PointerEvent | MouseEvent>): Point[] =>
+  [0, 0.2, 0.4, 0.6, 0.8].map((height) => {
+    const far = (height - origin.y) / direction.y;
+    return [origin.x + direction.x * far, origin.z + direction.z * far];
+  });
+
+export function Scene({ items, follow, onFloor, onHover, children, fine = true }: { items: Item[]; follow: Walk | null; onFloor?: ((at: Point, over: Point[]) => void) | undefined; onHover?: ((over: Point[]) => void) | undefined; children?: ReactNode; fine?: boolean }) {
   return (
     <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 2]} gl={{ antialias: !fine, toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 }}>
       <color attach="background" args={["#f6eadb"]} />
@@ -68,7 +75,7 @@ export function Scene({ items, follow, onFloor, children, fine = true }: { items
         <Furnished items={items} />
         {children}
       </Suspense>
-      <mesh position={[FLOOR.w / 2, 0.02, FLOOR.d / 2]} rotation-x={-Math.PI / 2} visible={false} onClick={onFloor && ((event) => event.delta < 6 && onFloor([event.point.x, event.point.z]))}>
+      <mesh position={[FLOOR.w / 2, 0.02, FLOOR.d / 2]} rotation-x={-Math.PI / 2} visible={false} onClick={onFloor && ((event) => event.delta < 6 && onFloor([event.point.x, event.point.z], passes(event)))} onPointerMove={onHover && ((event) => onHover(passes(event)))}>
         <planeGeometry args={[FLOOR.w, FLOOR.d]} />
       </mesh>
       {fine && <EffectComposer multisampling={0}><N8AO aoRadius={0.7} intensity={2} distanceFalloff={0.6} color="#5a2f1a" halfRes /><SMAA /></EffectComposer>}
