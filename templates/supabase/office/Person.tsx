@@ -11,6 +11,8 @@ import { repainted } from "./paint.ts";
 const base = document.querySelector<HTMLMetaElement>('meta[name="inspect-base"]')?.content ?? "";
 const url = (look: string) => `${base}/models/people/${look}.glb`;
 const SIZE = 1.25;
+/** From the floor to where someone sits: every seat here is the same height. */
+const SEATED = 0.42;
 export type Gesture = "idle" | "emote-yes" | "emote-no" | "jump" | "interact-right" | "pick-up";
 
 /** One of Kenney's people, walking where `walk` says. `gesture` plays while they stand. */
@@ -59,7 +61,7 @@ export function Person({ look, colors, walk, gesture = "idle", dim = false, tag,
     const here = group.current;
     if (!here) return;
     const { at, facing: wanted, moving } = placeOf(walk, now());
-    here.position.set(at[0], !moving && walk.sit !== undefined && !standing ? 0.13 : 0, at[1]);
+    here.position.set(at[0], !moving && walk.sit !== undefined && !standing ? SEATED : 0, at[1]);
     if (wanted !== null) {
       const turn = Math.atan2(Math.sin(wanted - facing.current), Math.cos(wanted - facing.current));
       facing.current += turn * Math.min(1, delta * 12);

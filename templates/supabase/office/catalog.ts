@@ -17,12 +17,12 @@ export type Kind = {
 };
 
 export const CATALOG: Record<string, Kind> = {
-  desk: { name: "Desk", size: [1.5, 0.95], cloth: "#b3b7ea", seats: [[0, 0.72, 180]], parts: [["desk", 0, 0, 0, 180], ["computerScreen", 0, 0.57, -0.22, 0], ["computerKeyboard", 0, 0.57, 0.12, 0], ["computerMouse", 0.36, 0.57, 0.12, 0], ["chairDesk", 0, 0, 0.72, 180]] },
-  bench: { name: "Agent's bench", size: [1.5, 0.95], cloth: "#3dd6a3", seats: [[0, 0.72, 180]], parts: [["desk", 0, 0, 0, 180], ["laptop", 0, 0.57, 0, 0], ["books", 0.42, 0.57, -0.1, 20], ["stoolBarSquare", 0, 0, 0.72, 0]] },
-  meeting: { name: "Meeting table", size: [3.4, 1.5], cloth: "#ffb03a", seats: [[-1.1, 1.05, 180], [0, 1.05, 180], [1.1, 1.05, 180], [-1.1, -1.05, 0], [0, -1.05, 0], [1.1, -1.05, 0]], parts: [["table", -0.8, 0, 0], ["table", 0.8, 0, 0], ["chairCushion", -1.1, 0, 1.05, 180], ["chairCushion", 0, 0, 1.05, 180], ["chairCushion", 1.1, 0, 1.05, 180], ["chairCushion", -1.1, 0, -1.05, 0], ["chairCushion", 0, 0, -1.05, 0], ["chairCushion", 1.1, 0, -1.05, 0], ["laptop", 0.7, 0.47, 0.2, 0], ["plantSmall1", 0, 0.47, 0]] },
-  cafe: { name: "Café table", size: [1, 1], cloth: "#ffb03a", seats: [[0, 0.76, 180], [0, -0.76, 0]], parts: [["tableRound", 0, 0, 0], ["chairRounded", 0, 0, 0.76, 0], ["chairRounded", 0, 0, -0.76, 180]] },
-  sofa: { name: "Sofa", size: [2, 0.9], cloth: "#5d5cf5", seats: [[-0.28, 0.1, 0], [0.3, 0.5, 0]], parts: [["loungeSofaLong", 0, 0, 0], ["pillowBlue", -0.42, 0.36, -0.3, 0]] },
-  armchair: { name: "Armchair", size: [0.9, 0.8], cloth: "#3cc99a", seats: [[0, 0.22, 0]], parts: [["loungeChair", 0, 0, 0]] },
+  desk: { name: "Desk", size: [1.5, 0.95], cloth: "#b3b7ea", seats: [[0, 0.66, 180]], parts: [["desk", 0, 0, 0, 180], ["computerScreen", 0, 0.57, -0.22, 0], ["computerKeyboard", 0, 0.57, 0.12, 0], ["computerMouse", 0.36, 0.57, 0.12, 0], ["chairDesk", 0, 0, 0.72, 180]] },
+  bench: { name: "Agent's bench", size: [1.5, 0.95], cloth: "#3dd6a3", seats: [[0, 0.66, 180]], parts: [["desk", 0, 0, 0, 180], ["laptop", 0, 0.57, 0, 0], ["books", 0.42, 0.57, -0.1, 20], ["stoolBarSquare", 0, 0, 0.72, 0]] },
+  meeting: { name: "Meeting table", size: [3.4, 1.5], cloth: "#ffb03a", seats: [[-1.1, 0.96, 180], [0, 0.96, 180], [1.1, 0.96, 180], [-1.1, -0.96, 0], [0, -0.96, 0], [1.1, -0.96, 0]], parts: [["table", -0.8, 0, 0], ["table", 0.8, 0, 0], ["chairCushion", -1.1, 0, 1.05, 180], ["chairCushion", 0, 0, 1.05, 180], ["chairCushion", 1.1, 0, 1.05, 180], ["chairCushion", -1.1, 0, -1.05, 0], ["chairCushion", 0, 0, -1.05, 0], ["chairCushion", 1.1, 0, -1.05, 0], ["laptop", 0.7, 0.47, 0.2, 0], ["plantSmall1", 0, 0.47, 0]] },
+  cafe: { name: "Café table", size: [1, 1], cloth: "#ffb03a", seats: [[0, 0.74, 180], [0, -0.74, 0]], parts: [["tableRound", 0, 0, 0], ["chairRounded", 0, 0, 0.83, 0], ["chairRounded", 0, 0, -0.83, 180]] },
+  sofa: { name: "Sofa", size: [1.95, 1.6], cloth: "#5d5cf5", seats: [[-0.41, -0.2, 0], [0.42, 0.55, 0]], parts: [["loungeSofaLong", 0, 0, 0], ["pillowBlue", 0.42, 0.37, -0.42, 0]] },
+  armchair: { name: "Armchair", size: [0.96, 0.84], cloth: "#3cc99a", seats: [[0, 0.13, 0]], parts: [["loungeChair", 0, 0, 0]] },
   coffeetable: { name: "Coffee table", size: [1.2, 0.7], parts: [["tableCoffee", 0, 0, 0], ["books", 0.2, 0.33, 0, 15]] },
   bookcase: { name: "Bookcase", size: [0.7, 0.4], parts: [["bookcaseOpen", 0, 0, 0], ["books", 0, 0.12, 0], ["books", 0, 0.55, 0, 180], ["books", 0, 0.98, 0]] },
   screen: { name: "Wall screen", size: [1.6, 0.4], parts: [["cabinetTelevision", 0, 0, 0], ["televisionModern", 0, 0.42, 0]] },

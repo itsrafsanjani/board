@@ -20,7 +20,27 @@ const OWN: Record<string, string> = {
   "kitchenCabinet/woodDark": "#ecd7b6", "kitchenCabinetDrawer/woodDark": "#ecd7b6", "kitchenSink/woodDark": "#ecd7b6", "kitchenCoffeeMachine/metalMedium": "#ff7a59", "loungeSofaLong/wood": "#2c2b52", "loungeChair/wood": "#2c2b52", "pottedPlant/woodDark": "#6a5a63", "desk/metal": "#ffffff",
 };
 /** Models drawn larger than the kit's own scale. */
-const LARGER: Record<string, number> = { pottedPlant: 1.55, plantSmall1: 1.5, plantSmall3: 1.9, lampRoundFloor: 1.15 };
+const LARGER: Record<string, number> = { pottedPlant: 1.55, plantSmall1: 1.5, plantSmall3: 1.9, lampRoundFloor: 1.15, loungeSofaLong: 1.32, loungeChair: 1.32 };
+/**
+ * Seats made for these people, who are mostly head and hold their arms out: a back that ends below the
+ * head, and nothing at the sides. `seat` is how high it is in the kit, `low` and `back` how much of
+ * what's under and over it is kept.
+ */
+const SEATS: Record<string, { seat: number; low?: number; back?: number; armless?: boolean }> = {
+  chairDesk: { seat: 0.35, back: 0.46, armless: true }, chairCushion: { seat: 0.36, back: 0.78 }, chairRounded: { seat: 0.33, back: 0.78 }, stoolBarSquare: { seat: 0.61, low: 0.58 },
+  loungeSofaLong: { seat: 0.46, low: 0.76, back: 0.7 }, loungeChair: { seat: 0.46, low: 0.76, back: 0.7 },
+};
+function reseat(geometry: BufferGeometry, { seat, low = 1, back = 1, armless }: (typeof SEATS)[string]): BufferGeometry {
+  const at = geometry.getAttribute("position");
+  const kept: number[] = [];
+  for (let i = 0; i < at.count; i += 3) {
+    const corners = [i, i + 1, i + 2];
+    const [x, y] = [corners.reduce((sum, corner) => sum + at.getX(corner), 0) / 3, corners.reduce((sum, corner) => sum + at.getY(corner), 0) / 3];
+    if (!(armless && y > seat - 0.14 && Math.abs(x) > 0.13)) kept.push(...corners);
+  }
+  for (let i = 0; i < at.count; i++) at.setY(i, Math.min(at.getY(i), seat) * low + Math.max(0, at.getY(i) - seat) * back);
+  return geometry.setIndex(kept).toNonIndexed();
+}
 /** Screens and lamps light themselves. */
 const GLOW: Record<string, string> = { "computerScreen/metal": "#9fb4ff", "laptop/metal": "#b9ffe2", "televisionModern/metal": "#7f7eff", "lampRoundFloor/lamp": "#ffdf94" };
 
@@ -47,7 +67,9 @@ function pieces(model: string, scene: Object3D): { geometry: BufferGeometry; col
     if (source.index) geometry.setIndex(source.index.clone());
     geometry.applyMatrix4(object.matrixWorld).applyMatrix4(settle);
     const glow = GLOW[`${model}/${material}`];
-    found.push({ geometry: geometry.toNonIndexed(), color: glow ?? (material === "carpet" ? null : (OWN[`${model}/${material}`] ?? PALETTE[material] ?? "#e8dccb")), glow: glow !== undefined });
+    const shape = SEATS[model];
+    const cloth = material === "carpet";
+    found.push({ geometry: shape ? reseat(geometry.toNonIndexed(), cloth ? { ...shape, armless: false } : shape) : geometry.toNonIndexed(), color: glow ?? (cloth ? null : (OWN[`${model}/${material}`] ?? PALETTE[material] ?? "#e8dccb")), glow: glow !== undefined });
   });
   return found;
 }
