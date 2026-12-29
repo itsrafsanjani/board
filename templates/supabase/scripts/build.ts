@@ -45,8 +45,10 @@ async function web() {
   if (!/^https?:\/\/[a-z0-9.:-]+$/i.test(url)) throw new Error("set SUPABASE_URL to your project's URL, https://<ref>.supabase.co");
   if (key.startsWith("sb_secret_") || isServiceRole(key)) throw new Error("SUPABASE_PUBLISHABLE_KEY is a secret key: everyone who opens the page would have it. Use the publishable key.");
   if (!/^[\w.-]+$/.test(key)) throw new Error("set SUPABASE_PUBLISHABLE_KEY to your project's publishable key");
-  // What the office is called, over its door and in the tab.
-  const name = (process.env.BOARD_NAME ?? "").replace(/[&<>"]/g, "") || "Our office";
+  // What the office is called, along its side and in the tab, and what its reception's sign says.
+  const words = (text = "") => text.replace(/[&<>"]/g, "");
+  const name = words(process.env.BOARD_NAME) || "Our office";
+  const sign = words(process.env.OFFICE_SIGN) || name;
   if (!/^(\/[\w.~-]+)*$/.test(base)) throw new Error("BASE_PATH is a path, like /board");
 
   const dist = join(root, "dist");
@@ -56,7 +58,7 @@ async function web() {
   cpSync(join(root, "office", "models"), join(dist, "models"), { recursive: true });
   const board = dirname(createRequire(import.meta.url).resolve("@vercel/board/package.json"));
   cpSync(join(board, "dist", "inspect", "app.js"), join(dist, "app.js"));
-  const html = readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("%SUPABASE_URL%", url).replaceAll("%SUPABASE_KEY%", key).replaceAll("%BASE%", base).replaceAll("%NAME%", name);
+  const html = readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("%SUPABASE_URL%", url).replaceAll("%SUPABASE_KEY%", key).replaceAll("%BASE%", base).replaceAll("%NAME%", name).replaceAll("%SIGN%", sign);
   // The page makes its own paths (`/general`, `/tasks`): a static host answers those with 404.html, the same page.
   for (const name of ["index.html", "404.html", "account/index.html"]) writeFileSync(join(dist, name), html);
   // Cloudflare and Netlify send these: only the page may frame itself, and search engines leave it out.
