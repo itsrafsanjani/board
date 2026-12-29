@@ -13,12 +13,12 @@ export type Item = { id: string; kind: string; x: number; z: number; r: number; 
 export type Zone = { id: string; name: string; at: [x: number, z: number, w: number, d: number]; room?: boolean; color: string };
 /** Meeting rooms keep their sound in. The rest are open floor, with a rug and a name. */
 export const ZONES: Zone[] = [
-  { id: "maple", name: "Maple", at: [0, 0, 6, 5], room: true, color: "#e9b872" },
-  { id: "cedar", name: "Cedar", at: [6, 0, 6, 5], room: true, color: "#8fb996" },
-  { id: "booth", name: "Focus booth", at: [12, 0, 3, 3], room: true, color: "#a9b4d8" },
-  { id: "kitchen", name: "Kitchen", at: [21.5, 0, 6.5, 5], color: "#f0c9a0" },
-  { id: "workshop", name: "Agents' workshop", at: [20.5, 6.6, 7, 4.8], color: "#c3c7ea" },
-  { id: "lounge", name: "Lounge", at: [20.5, 12.8, 7, 5.6], color: "#eebba6" },
+  { id: "maple", name: "Maple", at: [0, 0, 6, 5], room: true, color: "#fbe3a4" },
+  { id: "cedar", name: "Cedar", at: [6, 0, 6, 5], room: true, color: "#b6ebd6" },
+  { id: "booth", name: "Focus booth", at: [12, 0, 3, 3], room: true, color: "#d0cffc" },
+  { id: "kitchen", name: "Kitchen", at: [21.5, 0, 6.5, 5], color: "#ffdccf" },
+  { id: "workshop", name: "Agents' workshop", at: [20.5, 6.6, 7, 4.8], color: "#cfe0ff" },
+  { id: "lounge", name: "Lounge", at: [20.5, 12.8, 7, 5.6], color: "#dcdbfb" },
 ];
 
 /** Glass between the rooms and the floor. A gap is a door. */

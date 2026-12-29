@@ -9,20 +9,20 @@ import type { Item } from "./world.ts";
 // warm palette, and the whole office becomes one mesh: one draw, however much is in it.
 
 const PALETTE: Record<string, string> = {
-  wood: "#e8c49a", woodDark: "#a5744f", metal: "#ece4d8", metalLight: "#fbf6ee", metalMedium: "#6d6a75", metalDark: "#403d4a",
-  plant: "#5fa05a", glass: "#cfe6e4", fur: "#b07d4f", lamp: "#ffe3a1", _defaultMat: "#fdf8f0",
-  carpetDarker: "#b8574a", carpetWhite: "#fdf8f0", carpetBlue: "#f3d9a4",
+  wood: "#ecd7b6", woodDark: "#b08d70", metal: "#dfe2f3", metalLight: "#ffffff", metalMedium: "#5b5d7d", metalDark: "#2c2b52",
+  plant: "#3fae7c", glass: "#d5e6ff", fur: "#c08a5c", lamp: "#ffe49a", _defaultMat: "#ffffff",
+  carpetDarker: "#5d5cf5", carpetWhite: "#ffffff", carpetBlue: "#ffc545",
 };
 /** Where one model's wood or metal isn't like the others'. */
 const OWN: Record<string, string> = {
-  "table/wood": "#a8714b", "tableRound/wood": "#f3e6d6", "tableCoffee/wood": "#a8714b", "bookcaseOpen/wood": "#b98058", "cabinetTelevision/wood": "#a8714b", "cabinetTelevisionDoors/wood": "#a8714b",
-  "chairRounded/wood": "#e0906a", "pottedPlant/wood": "#d2795a", "plantSmall1/wood": "#fdf3e4", "plantSmall3/wood": "#d2795a", "stoolBarSquare/wood": "#8f7fc0", "kitchenCabinet/wood": "#8fb0a0", "kitchenCabinetDrawer/wood": "#8fb0a0", "kitchenSink/wood": "#8fb0a0",
-  "kitchenCabinet/woodDark": "#fbf3e6", "kitchenCabinetDrawer/woodDark": "#fbf3e6", "kitchenSink/woodDark": "#fbf3e6", "kitchenCoffeeMachine/metalMedium": "#c9553f", "loungeSofaLong/wood": "#8c5a3a", "loungeChair/wood": "#8c5a3a", "pottedPlant/woodDark": "#6b4630", "desk/metal": "#fdf8f0",
+  "table/wood": "#d9b98f", "tableRound/wood": "#ffffff", "tableCoffee/wood": "#d9b98f", "bookcaseOpen/wood": "#ffffff", "cabinetTelevision/wood": "#ffffff", "cabinetTelevisionDoors/wood": "#ffffff",
+  "chairRounded/wood": "#ffb03a", "pottedPlant/wood": "#ffffff", "plantSmall1/wood": "#ffffff", "plantSmall3/wood": "#5d5cf5", "stoolBarSquare/wood": "#2c2b52", "sideTable/wood": "#ffffff", "kitchenCabinet/wood": "#ffffff", "kitchenCabinetDrawer/wood": "#ffffff", "kitchenSink/wood": "#ffffff",
+  "kitchenCabinet/woodDark": "#ecd7b6", "kitchenCabinetDrawer/woodDark": "#ecd7b6", "kitchenSink/woodDark": "#ecd7b6", "kitchenCoffeeMachine/metalMedium": "#ff7a59", "loungeSofaLong/wood": "#2c2b52", "loungeChair/wood": "#2c2b52", "pottedPlant/woodDark": "#6a5a63", "desk/metal": "#ffffff",
 };
 /** Models drawn larger than the kit's own scale. */
 const LARGER: Record<string, number> = { pottedPlant: 1.55, plantSmall1: 1.5, plantSmall3: 1.9, lampRoundFloor: 1.15 };
 /** Screens and lamps light themselves. */
-const GLOW: Record<string, string> = { "computerScreen/metal": "#a9dcff", "laptop/metal": "#bfe3ff", "televisionModern/metal": "#8ecbf5", "lampRoundFloor/lamp": "#ffdf94" };
+const GLOW: Record<string, string> = { "computerScreen/metal": "#9fb4ff", "laptop/metal": "#b9ffe2", "televisionModern/metal": "#7f7eff", "lampRoundFloor/lamp": "#ffdf94" };
 
 /** Kenney's units to the office's: a desk comes up to the middle of a person. */
 const SCALE = 1.5;
@@ -76,7 +76,7 @@ export function useFurniture(items: Item[]): Furniture {
       const at = turned(item.x, 0, item.z, (item.r * Math.PI) / 2);
       return kind.parts.flatMap(([model, x, y, z, degrees = 0]) => {
         const place = at.clone().multiply(turned(x, y, z, (degrees * Math.PI) / 180));
-        return models.get(model)!.map(({ geometry, color, glow }) => ({ geometry: paint(geometry.clone().applyMatrix4(place), color ?? kind.cloth ?? "#d9795d"), glow }));
+        return models.get(model)!.map(({ geometry, color, glow }) => ({ geometry: paint(geometry.clone().applyMatrix4(place), color ?? kind.cloth ?? "#8a90ee"), glow }));
       });
     });
     const merged = (glow: boolean) => {

@@ -18,7 +18,7 @@
     "test:e2e": "node --env-file-if-exists=.env.local --test test/e2e.test.ts"
   },
   "dependencies": {
-    "@fontsource/nunito": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
