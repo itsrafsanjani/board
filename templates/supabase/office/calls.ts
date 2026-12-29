@@ -66,6 +66,8 @@ function ring(id: string): Call {
     if (count === 3) notice(`Couldn't connect you and ${office().people[id]?.handle ?? "them"}. One of your networks may block calls.`);
     hangUp(id);
   };
+  // Some networks drop a call's packets and never say so: waiting longer won't help.
+  setTimeout(() => talk().calls[id]?.connected || over(), 20_000);
   peer.on("close", over);
   peer.on("error", over);
   return call;
