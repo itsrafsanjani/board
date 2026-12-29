@@ -42,7 +42,8 @@ pnpm run deploy:page
 ```
 
 `wrangler.jsonc` has the Worker's name. A Worker of yours that already has that name is replaced, so
-change it first. `BOARD_NAME` in `.env.local` is what the office is called.
+change it first. In `.env.local`, `BOARD_NAME` is what the office is called, and `OFFICE_SIGN` is what the
+sign in its reception says, when that's something else.
 
 Any static host can serve `dist/` after `pnpm build:web`, with the classic page alone at `/classic`: the
 office needs the Worker for its socket. To serve it under a path, build with `BASE_PATH=/that-path`.
@@ -56,15 +57,19 @@ The page holds only the publishable key, which is meant to be public.
 - **Walk** with the arrows or WASD, or click where to go. Click a chair to sit. Drag to look around, and
   scroll to zoom.
 - **Talk** to whoever's near. Your microphone and camera are off until you turn them on, and you can share
-  your screen. A meeting room keeps its talk in. Calls go between browsers, so a conversation is best at 4
+  your screen. The conference room, the HR room, and the server room keep their talk in. Calls go between browsers, so a conversation is best at 4
   or 5 people and holds 8. Some company networks block them.
 - **The board** opens beside the office: inbox, channels, and tasks. The classic page, on its own, is at
   `/classic`.
 - **Status:** available, busy, or focus, which takes no calls, waves, or sounds.
 - **Your character,** the wall of tasks, and for admins, moving the furniture and giving out desks.
 
-The furniture and people are [Kenney's](https://kenney.nl), CC0. Their licenses are beside them in
-`office/models/`.
+The floor plan is data: rooms, walls, glass, and the furniture it opens with are all in `office/world.ts`.
+Change `PLAN` there when you change the plan, so nobody comes back to a chair that's gone.
+
+Most of the furniture and the people are [Kenney's](https://kenney.nl), CC0. Their licenses are beside them
+in `office/models/`. What the kit doesn't have, like the table tennis and the phone booth, is made of simple
+shapes in `office/own.ts`.
 
 ### Agents in the office
 
